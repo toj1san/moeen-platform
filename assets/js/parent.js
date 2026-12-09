@@ -287,7 +287,7 @@ function reportCard(k) {
     <div class="stack" style="gap:12px">
       <div><div class="row-between small"><span>المستوى العام</span><span class="badge badge-${scoreTone(avg) || 'blue'}">${levelLabel(avg)}</span></div></div>
       <div><div class="row-between small"><span>المهام المنجزة</span><b class="num">${t.done} من ${t.total}</b></div><div class="progress green" style="margin-top:6px"><span style="width:${pct}%"></span></div></div>
-      <div class="row-between small"><span>آخر اختبار</span><span class="muted">${lastEx ? `${esc(lastEx.title)} • <b style="color:var(--text)">${last.score}%</b>` : 'لم يختبر بعد'}</span></div>
+      <div class="row-between small"><span>آخر اختبار</span><span class="muted">${lastEx ? `${esc(lastEx.title)} • <b style="color:var(--text)"><bdi dir="ltr">${last.score}%</bdi></b>` : 'لم يختبر بعد'}</span></div>
       ${t.late ? `<div class="row small" style="color:var(--red-fg)">${icon('alert', 'icon-sm')} ${t.late} ${t.late === 1 ? 'مهمة متأخرة' : 'مهام متأخرة'}</div>` : ''}
     </div>
     <a class="btn btn-soft btn-block" style="margin-top:16px" href="progress.html" onclick="localStorage.setItem('${CHILD_KEY}', ${k.id})">التقرير الكامل</a>

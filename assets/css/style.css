@@ -53,6 +53,7 @@
   --red-bg: #fde6ea;   --red-fg: #b52e48;
   /* ألوان المؤشرات الصلبة */
   --green: #2f9e6a; --amber: #e0981c; --red: #d9475d; --blue: #3e7fe0;
+  --badge-red: #c42a3a; /* شارات العدّ: تباين 5:1 مع الأبيض */
 
   /* الظلال */
   --shadow-1: 0 1px 2px rgba(34, 26, 63, .05), 0 2px 8px rgba(34, 26, 63, .04);
@@ -353,7 +354,7 @@ table.table { width: 100%; border-collapse: collapse; min-width: 600px; font-var
 }
 .nav a:hover { background: var(--rail-hover); color: #fff; }
 .nav a.active { background: var(--rail-active-bg); color: var(--rail-active-text); font-weight: 700; }
-.nav a .count { margin-inline-start: auto; background: var(--red); color: #fff; font-size: 11px; font-weight: 700; border-radius: 99px; padding: 0 7px; line-height: 20px; }
+.nav a .count { margin-inline-start: auto; background: var(--badge-red); color: #fff; font-size: 12px; font-weight: 700; border-radius: 99px; padding: 0 7px; line-height: 20px; }
 .logout {
   display: flex; align-items: center; gap: 12px; min-height: 42px; padding: 8px 12px; border-radius: 11px;
   color: #ffadb9; font-weight: 600; border: 0; background: none; cursor: pointer; width: 100%;
@@ -364,8 +365,7 @@ table.table { width: 100%; border-collapse: collapse; min-width: 600px; font-var
 .main { flex: 1; margin-inline-start: var(--sidebar-w); min-width: 0; display: flex; flex-direction: column; }
 .topbar {
   position: sticky; top: 0; z-index: 30; display: flex; align-items: center; gap: 10px;
-  padding: 14px 32px; background: color-mix(in srgb, var(--bg) 88%, transparent);
-  backdrop-filter: blur(10px); border-bottom: 1px solid var(--border);
+  padding: 14px 32px; background: var(--bg); border-bottom: 1px solid var(--border);
 }
 .topbar h1 { font-size: var(--fs-lg); margin: 0; line-height: 1.3; }
 .topbar .date { color: var(--muted); font-size: var(--fs-xs); }
@@ -375,7 +375,7 @@ table.table { width: 100%; border-collapse: collapse; min-width: 600px; font-var
 .overlay { position: fixed; inset: 0; background: rgba(15, 10, 35, .45); z-index: 35; display: none; }
 
 /* قائمة التنبيهات المنسدلة */
-.dot { position: absolute; top: 5px; inset-inline-end: 5px; min-width: 17px; height: 17px; padding: 0 4px; border-radius: 99px; background: var(--red); color: #fff; font-size: 10px; font-weight: 700; display: grid; place-items: center; line-height: 1; }
+.dot { position: absolute; top: 5px; inset-inline-end: 5px; min-width: 17px; height: 17px; padding: 0 4px; border-radius: 99px; background: var(--badge-red); color: #fff; font-size: 11px; font-weight: 700; display: grid; place-items: center; line-height: 1; }
 .dropdown { position: relative; }
 .dropdown-menu {
   position: absolute; top: calc(100% + 8px); inset-inline-end: 0; width: 340px; max-width: 88vw;
@@ -439,7 +439,7 @@ table.table { width: 100%; border-collapse: collapse; min-width: 600px; font-var
   background: radial-gradient(circle, var(--bg) 3.2px, transparent 3.8px) 0 0 / 15px 8px repeat-x;
 }
 .notebook:hover { transform: translateY(-3px); box-shadow: var(--shadow-2); }
-.notebook b { font-size: var(--fs-base); line-height: 1.4; color: var(--text); }
+.notebook b { font-size: var(--fs-base); line-height: 1.4; color: var(--text); min-height: 2.8em; display: block; }
 .notebook .meta { font-size: var(--fs-xs); color: var(--muted); display: flex; gap: 10px; flex-wrap: wrap; }
 .notebook .pill-icon { background: var(--surface); }
 .notebook.tone-pink { background: var(--pink-bg); }
@@ -545,7 +545,7 @@ table.table { width: 100%; border-collapse: collapse; min-width: 600px; font-var
    9) صفحة الزائر
    ========================================================== */
 .container { width: min(1200px, 100% - 40px); margin-inline: auto; }
-.site-header { position: sticky; top: 0; z-index: 30; background: color-mix(in srgb, var(--bg) 90%, transparent); backdrop-filter: blur(10px); border-bottom: 1px solid transparent; transition: border-color var(--t-base) var(--ease); }
+.site-header { position: sticky; top: 0; z-index: 30; background: var(--bg); border-bottom: 1px solid transparent; transition: border-color var(--t-base) var(--ease); }
 .site-header.scrolled { border-bottom-color: var(--border); }
 .site-header .container { display: flex; align-items: center; gap: 18px; min-height: 72px; }
 .site-nav { display: flex; gap: 4px; margin-inline-start: auto; }
@@ -662,7 +662,7 @@ table.table { width: 100%; border-collapse: collapse; min-width: 600px; font-var
   .modal-body, .modal-head, .modal-foot { padding-inline: 16px; }
   .section { padding-block: 56px; }
   .hero { padding-block: 20px 48px; }
-  .hero-art .note { display: none; }
+  .hero-art { display: none; } /* على الجوال: بطاقة الدخول مباشرة بعد الأزرار */
   .role { grid-template-columns: minmax(0, 1fr); padding: 22px; }
   .facts b { font-size: 30px; }
   .day { grid-template-columns: 54px minmax(0, 1fr); gap: 10px; }
@@ -674,4 +674,23 @@ table.table { width: 100%; border-collapse: collapse; min-width: 600px; font-var
 /* ---------- 11) تقليل الحركة لمن يفضّل ذلك ---------- */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+}
+
+/* ---------- الوضع الليلي: دفاتر داكنة بكعب ملوّن، وملاحظات أخفت ---------- */
+[data-theme="dark"] .notebook { background: var(--surface-2); box-shadow: inset 0 4px 0 var(--spine, var(--primary)); }
+[data-theme="dark"] .notebook.tone-pink { --spine: var(--pink-fg); }
+[data-theme="dark"] .notebook.tone-green { --spine: var(--green); }
+[data-theme="dark"] .notebook.tone-amber { --spine: var(--amber); }
+[data-theme="dark"] .notebook.tone-blue { --spine: var(--blue); }
+[data-theme="dark"] .notebook.tone-red { --spine: var(--red); }
+[data-theme="dark"] .note { filter: brightness(.86) saturate(.9); }
+
+/* جداول تتحول إلى بطاقات على الجوال (الإجراءات تظهر أسفل كل صف) */
+@media (max-width: 680px) {
+  table.table-stack, .table-stack tbody { display: block; min-width: 0; width: 100%; }
+  .table-stack thead { display: none; }
+  .table-stack tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 14px; border-bottom: 1px solid var(--border); }
+  .table-stack td { display: block; padding: 0; border: 0; }
+  .table-stack td:last-child { grid-column: 1 / -1; }
+  .table-stack td:last-child:empty, .table-stack td:last-child .actions:empty { display: none; }
 }

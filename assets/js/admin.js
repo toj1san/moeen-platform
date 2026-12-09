@@ -29,7 +29,7 @@ const Pages = {
     const activeSubs = Store.where('subscriptions', (s) => s.status === 'active');
     el.innerHTML = `
       ${welcomeBanner(
-        'لوحة <span class="hl hl-lilac">الإدارة</span>',
+        'لوحة <span class="hl">الإدارة</span>',
         pending.length ? `لديك <b>${pending.length}</b> ${pending.length === 1 ? 'طلب تسجيل ينتظر' : 'طلبات تسجيل تنتظر'} موافقتك.` : 'لا توجد طلبات معلّقة. كل الحسابات مراجَعة.',
         artImg('study.svg'),
         `<a class="btn btn-primary" href="users.html">${icon('userCheck', 'icon-sm')} مراجعة الطلبات</a><a class="btn btn-ghost" href="subjects.html">${icon('plus', 'icon-sm')} إضافة مادة</a>`
@@ -170,13 +170,13 @@ const Pages = {
       const list = Store.all('users').filter((x) =>
         (!filter || (filter === 'pending' ? x.status === 'pending' : x.role === filter)) &&
         (!q || x.name.toLowerCase().includes(q) || x.email.toLowerCase().includes(q)));
-      $('#userTable').innerHTML = list.length ? `<div class="table-wrap"><table class="table">
-        <thead><tr><th>المستخدم</th><th>النوع</th><th>الصف / الأبناء</th><th>تاريخ التسجيل</th><th>الحالة</th><th></th></tr></thead>
+      $('#userTable').innerHTML = list.length ? `<div class="table-wrap"><table class="table table-stack">
+        <thead><tr><th>المستخدم</th><th class="hide-sm">النوع</th><th class="hide-sm">الصف / الأبناء</th><th class="hide-sm">تاريخ التسجيل</th><th>الحالة</th><th></th></tr></thead>
         <tbody>${list.map((x) => `<tr>
           <td><div class="row">${avatar(x, 'avatar-sm')}<div><b>${esc(x.name)}</b><div class="small muted">${esc(x.email)}</div></div></div></td>
-          <td>${roleLabel(x)}</td>
-          <td>${x.role === 'student' ? gradeName(x.grade) : x.role === 'parent' ? Store.childrenOf(x.id).map((k) => esc(k.name)).join('، ') || '—' : '—'}</td>
-          <td>${fmtDate(x.createdAt)}</td>
+          <td class="hide-sm">${roleLabel(x)}</td>
+          <td class="hide-sm">${x.role === 'student' ? gradeName(x.grade) : x.role === 'parent' ? Store.childrenOf(x.id).map((k) => esc(k.name)).join('، ') || '—' : '—'}</td>
+          <td class="hide-sm">${fmtDate(x.createdAt)}</td>
           <td>${x.status === 'active' ? '<span class="badge badge-green">مفعّل</span>' : '<span class="badge badge-amber">بانتظار القبول</span>'}</td>
           <td><div class="actions">
             ${x.status === 'pending' ? `<button class="btn btn-sm btn-success" data-accept="${x.id}">${icon('userCheck', 'icon-sm')} قبول</button>` : ''}
