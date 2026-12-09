@@ -332,7 +332,7 @@ function subjectForm(s) {
       <div class="field"><label>الصفوف</label>${gradeChecks(s?.grades)}</div>
       <div class="form-row">
         <div class="field"><label>الأيقونة</label><select class="select" name="icon">${SUBJECT_ICONS.map((i) => `<option ${s?.icon === i ? 'selected' : ''}>${i}</option>`).join('')}</select></div>
-        <div class="field"><label>اللون</label><select class="select" name="tone">${TONES.map((t) => `<option value="${t}" ${s?.tone === t ? 'selected' : ''}>${t || 'بنفسجي'}</option>`).join('')}</select></div>
+        <div class="field"><label>اللون</label><select class="select" name="tone">${TONES.map((t) => `<option value="${t}" ${s?.tone === t ? 'selected' : ''}>${t || 'أخضر'}</option>`).join('')}</select></div>
       </div>
       <div class="row"><span class="small muted">معاينة:</span><span class="pill-icon" id="iconPreview"></span></div></form>`,
     footer: `<button class="btn btn-ghost" data-close>إلغاء</button><button class="btn btn-primary" form="subjectForm">${s ? 'حفظ' : 'إضافة المادة'}</button>`,
