@@ -8,45 +8,57 @@ const Pages = {
   home(el, u) {
     const tasks = Store.where('tasks', (t) => t.studentId === u.id);
     const pending = tasks.filter((t) => !t.done);
+    const dueToday = pending.filter((t) => t.due <= today()).length;
     const avg = Store.averageOf(u.id);
     const subjects = Store.subjectsForGrade(u.grade);
     const quotes = Store.all('quotes');
     const quote = quotes[new Date().getDate() % quotes.length];
+    const waiting = examsFor(u).filter((x) => !x.result);
+
+    const summary = dueToday
+      ? `عندك <b>${dueToday}</b> ${dueToday === 1 ? 'مهمة' : 'مهام'} لليوم، و<b>${waiting.length}</b> اختبارات بانتظارك.`
+      : `لا مهام مستحقة اليوم. ${waiting.length ? `جرّب أحد الاختبارات الجديدة (<b>${waiting.length}</b>).` : 'يوم مناسب للمراجعة.'}`;
 
     el.innerHTML = `
-      ${welcomeBanner(`مرحبًا بك يا ${esc(u.name.split(' ')[0])} في منصة مُعين 👋`, `${gradeName(u.grade)} • “${esc(quote)}”`)}
+      ${welcomeBanner(
+        `أهلًا يا <span class="hl">${esc(u.name.split(' ')[0])}</span>، جاهز للمذاكرة؟`,
+        `${gradeName(u.grade)} • ${summary}`,
+        stickyNote(quote),
+        `<a class="btn btn-primary" href="tasks.html">${icon('checkCircle', 'icon-sm')} مهامي</a><a class="btn btn-ghost" href="exams.html">الاختبارات</a>`
+      )}
 
-      <div class="grid grid-4">
-        ${statCard('book', '', subjects.length, 'مادة دراسية')}
-        ${statCard('checkCircle', 'tone-amber', pending.length, 'مهمة متبقية')}
-        ${statCard('trophy', 'tone-green', avg === null ? '—' : avg + '%', 'متوسط درجاتي')}
-        ${statCard('clipboard', 'tone-blue', Store.resultsOf(u.id).length, 'اختبار منجز')}
+      <div class="grid grid-main">
+        <section class="card">
+          <div class="card-head"><h3>${icon('calendar')} جدول المذاكرة</h3><a href="tasks.html" class="btn btn-sm btn-soft">كل المهام</a></div>
+          ${plannerView(pending) || emptyState('أنجزت كل مهامك، أحسنت!', 'trophy')}
+        </section>
+        <div class="stack" style="align-content:start">
+          <section class="card">
+            <div class="card-head"><h3>${icon('trophy')} مستواي</h3><a href="profile.html" class="btn btn-sm btn-ghost">التفاصيل</a></div>
+            <div class="row-between">
+              <div class="score"><b>${avg === null ? '—' : avg}</b>${avg === null ? '' : '<span class="muted">/ 100</span>'}</div>
+              <span class="badge badge-${scoreTone(avg) || 'blue'}">${levelLabel(avg)}</span>
+            </div>
+            <div class="progress ${scoreTone(avg)}" style="margin-top:12px"><span style="width:${avg || 0}%"></span></div>
+            <p class="small muted" style="margin:10px 0 0">متوسط ${Store.resultsOf(u.id).length} اختبارات منجزة</p>
+          </section>
+          <section class="card">
+            <div class="card-head"><h3>${icon('clipboard')} اختبارات بانتظارك</h3></div>
+            <div class="stack" style="gap:12px">${waiting.slice(0, 3).map((x) => `
+              <div class="row">${subjectIcon(x.exam.subjectId)}<div style="flex:1;min-width:0"><b>${esc(x.exam.title)}</b><div class="xs muted">${subjectName(x.exam.subjectId)} • ${x.exam.questions.length} أسئلة • ${x.exam.minutes} د</div></div>
+              <button class="btn btn-sm btn-primary" data-exam="${x.exam.id}">ابدأ</button></div>`).join('') || emptyState('لا توجد اختبارات جديدة', 'clipboard')}
+            </div>
+          </section>
+        </div>
       </div>
 
-      <div class="grid grid-auto">
-        ${tile('subjects.html', 'book', '', 'المواد الدراسية')}
-        ${tile('exams.html', 'clipboard', 'tone-blue', 'الاختبارات')}
-        ${tile('courses.html', 'play', 'tone-pink', 'الشروحات والدورات')}
-        ${tile('tasks.html', 'checkCircle', 'tone-green', 'إنهاء المهام')}
-        ${tile('profile.html', 'user', 'tone-amber', 'حسابي الدراسي')}
-        ${tile('notifications.html', 'bell', 'tone-red', 'التنبيهات')}
-      </div>
-
-      <div class="grid grid-2">
-        <section class="card">
-          <div class="card-head"><h3>${icon('checkCircle')} مهامي القادمة</h3><a href="tasks.html" class="btn btn-sm btn-soft">عرض الكل</a></div>
-          <div class="stack" style="gap:10px">${pending.slice(0, 4).map(taskRow).join('') || emptyState('أنجزت كل مهامك، أحسنت! 🎉', 'trophy')}</div>
-        </section>
-        <section class="card">
-          <div class="card-head"><h3>${icon('clipboard')} اختبارات بانتظارك</h3><a href="exams.html" class="btn btn-sm btn-soft">عرض الكل</a></div>
-          <div class="stack" style="gap:10px">${examsFor(u).filter((x) => !x.result).slice(0, 4).map((x) => `
-            <div class="row">${subjectIcon(x.exam.subjectId)}<div style="flex:1"><b>${esc(x.exam.title)}</b><div class="small muted">${subjectName(x.exam.subjectId)} • ${x.exam.questions.length} أسئلة</div></div>
-            <button class="btn btn-sm btn-primary" data-exam="${x.exam.id}">ابدأ</button></div>`).join('') || emptyState('لا توجد اختبارات جديدة', 'clipboard')}
-          </div>
-        </section>
-      </div>`;
+      <section>
+        <div class="section-title" style="margin-bottom:14px"><h2>دفاتري</h2><a href="subjects.html" class="btn btn-sm btn-ghost">كل المواد</a></div>
+        <div class="notebooks">${subjects.map(notebook).join('')}</div>
+      </section>`;
     bindTasks(el);
     bindExamButtons(el, u);
+    $$('[data-subject]', el).forEach((b) => (b.onclick = () => subjectModal(Number(b.dataset.subject), u)));
   },
 
   /* ---------------- حسابي الدراسي ---------------- */
@@ -57,11 +69,12 @@ const Pages = {
     el.innerHTML = `
       <div class="grid grid-3">
         <section class="card" style="text-align:center">
-          ${avatar(u, 'avatar-lg').replace('class="avatar', 'style="margin:0 auto 10px" class="avatar')}
+          <div style="display:grid;place-items:center;margin-bottom:10px">${avatar(u, 'avatar-lg')}</div>
           <h3 style="margin:0">${esc(u.name)}</h3>
           <p class="muted">${roleLabel(u)} • ${gradeName(u.grade)}</p>
-          <div class="ring" style="--p:${avg || 0};--c:var(--${scoreTone(avg) || 'primary'});margin:0 auto" data-label="${avg === null ? '—' : avg + '%'}"></div>
-          <p class="small muted" style="margin-top:8px">المستوى العام: <b>${levelLabel(avg)}</b></p>
+          <div class="score" style="justify-content:center"><b>${avg === null ? '—' : avg}</b>${avg === null ? '' : '<span class="muted">/ 100</span>'}</div>
+          <span class="badge badge-${scoreTone(avg) || 'blue'}" style="margin-top:8px">${levelLabel(avg)}</span>
+          <div class="progress ${scoreTone(avg)}" style="margin-top:14px"><span style="width:${avg || 0}%"></span></div>
         </section>
         <section class="card" style="grid-column:span 2">
           <div class="card-head"><h3>${icon('edit')} بياناتي</h3></div>
@@ -192,7 +205,7 @@ const Pages = {
       </section>
       <div class="grid grid-2">
         <section class="card"><div class="card-head"><h3>${icon('clock')} قيد الإنجاز</h3></div>
-          <div class="stack" style="gap:10px">${tasks.filter((t) => !t.done).map(taskRow).join('') || emptyState('لا توجد مهام متبقية 🎉', 'trophy')}</div></section>
+          <div class="stack" style="gap:10px">${tasks.filter((t) => !t.done).map(taskRow).join('') || emptyState('لا توجد مهام متبقية', 'trophy')}</div></section>
         <section class="card"><div class="card-head"><h3>${icon('checkCircle')} منجزة</h3></div>
           <div class="stack" style="gap:10px">${tasks.filter((t) => t.done).map(taskRow).join('') || emptyState('لم تنجز مهام بعد', 'checkCircle')}</div></section>
       </div>`;
@@ -224,6 +237,34 @@ const Pages = {
 
 /* ==================== دوال مساعدة للطالب ==================== */
 
+/* المخطط: المهام مجمعة حسب يوم التسليم */
+const WEEKDAY = new Intl.DateTimeFormat('ar', { weekday: 'long' });
+function plannerView(pending) {
+  if (!pending.length) return '';
+  const groups = {};
+  pending.forEach((t) => {
+    const key = t.due < today() ? 'late' : t.due;
+    (groups[key] = groups[key] || []).push(t);
+  });
+  const keys = Object.keys(groups).sort((a, b) => (a === 'late' ? -1 : b === 'late' ? 1 : a.localeCompare(b))).slice(0, 4);
+  return `<div class="planner">${keys.map((k) => {
+    const d = k === 'late' ? null : new Date(k + 'T00:00:00');
+    const label = k === 'late' ? `<b style="color:var(--red)">!</b><span>متأخرة</span>`
+      : `<b>${d.getDate()}</b><span>${k === today() ? 'اليوم' : WEEKDAY.format(d)}</span>`;
+    return `<div class="day ${k === today() ? 'today' : ''}"><div class="day-label">${label}</div><div class="day-tasks">${groups[k].map(taskRow).join('')}</div></div>`;
+  }).join('')}</div>`;
+}
+
+/* دفتر مادة */
+function notebook(s) {
+  const n = Store.where('exams', (x) => x.subjectId === s.id).length + Store.where('courses', (c) => c.subjectId === s.id).length;
+  return `<button class="notebook ${s.tone ? 'tone-' + s.tone : ''}" data-subject="${s.id}">
+    <span class="pill-icon">${icon(s.icon)}</span>
+    <b>${esc(s.name)}</b>
+    <span class="meta"><span>${n} اختبار وشرح</span></span>
+  </button>`;
+}
+
 function examsFor(u) {
   return Store.where('exams', (x) => x.grade === u.grade).map((exam) => ({
     exam,
@@ -245,7 +286,7 @@ function bindTasks(el) {
   $$('[data-toggle]', el).forEach((b) => (b.onclick = () => {
     const t = Store.find('tasks', b.dataset.toggle);
     Store.update('tasks', t.id, { done: !t.done });
-    if (!t.done) toast('أحسنت! أنهيت المهمة 🎉');
+    if (!t.done) toast('أحسنت! أنهيت المهمة');
     App.render();
   }));
   $$('[data-del-task]', el).forEach((b) => (b.onclick = async () => {
@@ -289,9 +330,9 @@ function examModal(id, u) {
         Store.where('parentChildren', (l) => l.studentId === u.id).forEach((l) =>
           Store.notify(l.parentId, 'نتيجة اختبار', `${u.name} حصل على ${score}% في اختبار ${ex.title}.`, 'exam'));
         $('#submitExam', m).remove();
-        $('#examResult', m).innerHTML = `<div class="card row" style="background:var(--${scoreTone(score)}-50);border:0">
+        $('#examResult', m).innerHTML = `<div class="card row" style="background:var(--${scoreTone(score)}-bg);border:0">
           <span class="pill-icon tone-${scoreTone(score)}">${icon(score >= 60 ? 'trophy' : 'refresh')}</span>
-          <div><h3 style="margin:0">نتيجتك: ${score}% (${correct} من ${ex.questions.length})</h3><span class="muted">${score >= 85 ? 'ممتاز! استمر 🌟' : score >= 60 ? 'جيد، راجع الأخطاء لتتحسن' : 'لا بأس، راجع الشرح وحاول مرة أخرى'}</span></div></div>`;
+          <div><h3 style="margin:0">نتيجتك: ${score}% (${correct} من ${ex.questions.length})</h3><span class="muted">${score >= 85 ? 'ممتاز! استمر' : score >= 60 ? 'جيد، راجع الأخطاء لتتحسن' : 'لا بأس، راجع الشرح وحاول مرة أخرى'}</span></div></div>`;
         $('#examResult', m).scrollIntoView({ behavior: 'smooth', block: 'center' });
         App.render();
       };

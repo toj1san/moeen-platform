@@ -150,3 +150,32 @@ function subjectOptions(selected, grade) {
   const list = grade ? Store.subjectsForGrade(grade) : Store.all('subjects');
   return list.map((s) => `<option value="${s.id}" ${Number(selected) === s.id ? 'selected' : ''}>${esc(s.name)}</option>`).join('');
 }
+
+/* ---------------- الوضع النهاري / الليلي ----------------
+   يُحفظ اختيار المستخدم في localStorage، وأول مرة نتبع إعداد الجهاز.
+   (السطر الصغير داخل <head> في كل صفحة يطبّق الوضع قبل ظهور الصفحة) */
+const THEME_KEY = 'moeen_theme';
+function currentTheme() {
+  return document.documentElement.dataset.theme || 'light';
+}
+function setTheme(t) {
+  document.documentElement.dataset.theme = t;
+  localStorage.setItem(THEME_KEY, t);
+  $$('.theme-toggle').forEach((b) => {
+    b.setAttribute('aria-pressed', t === 'dark');
+    b.setAttribute('aria-label', t === 'dark' ? 'التبديل إلى الوضع النهاري' : 'التبديل إلى الوضع الليلي');
+  });
+}
+function themeButton() {
+  const dark = currentTheme() === 'dark';
+  return `<button class="icon-btn theme-toggle" type="button" aria-pressed="${dark}" aria-label="${dark ? 'التبديل إلى الوضع النهاري' : 'التبديل إلى الوضع الليلي'}" title="الوضع النهاري / الليلي">
+    <span class="i-light">${icon('moon')}</span><span class="i-dark">${icon('sun')}</span></button>`;
+}
+document.addEventListener('click', (e) => {
+  if (e.target.closest('.theme-toggle')) setTheme(currentTheme() === 'dark' ? 'light' : 'dark');
+});
+
+/* تاريخ اليوم بصيغة مقروءة */
+function todayLong() {
+  return new Intl.DateTimeFormat('ar-u-nu-latn', { weekday: 'long', day: 'numeric', month: 'long' }).format(new Date());
+}

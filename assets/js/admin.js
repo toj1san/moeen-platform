@@ -28,14 +28,20 @@ const Pages = {
     const pending = users.filter((x) => x.status === 'pending');
     const activeSubs = Store.where('subscriptions', (s) => s.status === 'active');
     el.innerHTML = `
-      ${welcomeBanner('مرحبًا بك في لوحة الإدارة 👋', 'من هنا تدير المواد والاختبارات والشروحات والمستخدمين والصلاحيات والاشتراكات.', 'study.svg')}
+      ${welcomeBanner(
+        'لوحة <span class="hl hl-lilac">الإدارة</span>',
+        pending.length ? `لديك <b>${pending.length}</b> ${pending.length === 1 ? 'طلب تسجيل ينتظر' : 'طلبات تسجيل تنتظر'} موافقتك.` : 'لا توجد طلبات معلّقة. كل الحسابات مراجَعة.',
+        artImg('study.svg'),
+        `<a class="btn btn-primary" href="users.html">${icon('userCheck', 'icon-sm')} مراجعة الطلبات</a><a class="btn btn-ghost" href="subjects.html">${icon('plus', 'icon-sm')} إضافة مادة</a>`
+      )}
       <div class="grid grid-4">
         ${statCard('users', '', users.filter((x) => x.role === 'student' && x.status === 'active').length, 'طالب وطالبة')}
         ${statCard('heart', 'tone-pink', users.filter((x) => x.role === 'parent' && x.status === 'active').length, 'ولي أمر')}
         ${statCard('userPlus', 'tone-amber', pending.length, 'بانتظار القبول')}
         ${statCard('crown', 'tone-green', activeSubs.length, 'اشتراك فعّال')}
       </div>
-      <div class="grid grid-auto">
+      <div class="section-title"><h2>إجراءات سريعة</h2></div>
+      <div class="tiles">
         ${tile('subjects.html', 'book', '', 'إضافة مواد')}
         ${tile('exams.html', 'clipboard', 'tone-blue', 'إضافة اختبارات')}
         ${tile('courses.html', 'play', 'tone-pink', 'إضافة شروحات')}

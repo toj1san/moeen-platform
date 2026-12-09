@@ -91,7 +91,9 @@ const App = {
         <div class="main">
           <header class="topbar">
             <button class="icon-btn menu-btn" id="menuBtn" aria-label="فتح القائمة">${icon('menu')}</button>
-            <h1>${current.label}</h1>
+            <div><h1>${current.label}</h1><div class="date">${todayLong()}</div></div>
+            <span class="spacer"></span>
+            ${themeButton()}
             <div class="dropdown" id="bellDrop">
               <button class="icon-btn" id="bellBtn" aria-label="التنبيهات">${icon('bell')}<span class="dot hidden" id="bellDot"></span></button>
               <div class="dropdown-menu" id="bellMenu"></div>
@@ -161,15 +163,24 @@ function notifItem(n) {
   </div>`;
 }
 
-/* ترحيب أعلى الرئيسية */
-function welcomeBanner(title, text, art = 'hero-kids.svg') {
-  return `<section class="welcome">
-    <div style="position:relative;z-index:1">
+/* ترحيب أعلى الرئيسية
+   title: العنوان (يمكن أن يحتوي <span class="hl">كلمة مظللة</span>)
+   side: ما يظهر بجانب الترحيب (صورة أو ملاحظة لاصقة) */
+function welcomeBanner(title, text, side = '', actions = '') {
+  return `<section class="greet">
+    <div>
       <h2>${title}</h2>
       <p>${text}</p>
+      ${actions ? `<div class="actions">${actions}</div>` : ''}
     </div>
-    <img class="art" src="${BASE}assets/img/${art}" alt="">
+    ${side}
   </section>`;
+}
+function artImg(file) {
+  return `<img class="art" src="${BASE}assets/img/${file}" alt="" width="190" height="160">`;
+}
+function stickyNote(text, label = 'عبارة اليوم', tone = '') {
+  return `<figure class="note ${tone}" style="margin:0"><small>${esc(label)}</small>${esc(text)}</figure>`;
 }
 
 /* ==================== عناصر مشتركة بين اللوحات ==================== */
@@ -178,7 +189,7 @@ function statCard(ic, tone, value, label) {
 }
 
 function tile(href, ic, tone, label) {
-  return `<a class="tile" href="${href}"><span class="pill-icon ${tone}">${icon(ic, 'icon-lg')}</span>${label}</a>`;
+  return `<a class="tile" href="${href}"><span class="pill-icon ${tone}">${icon(ic)}</span><span>${label}</span>${icon('chevronLeft', 'icon-sm chev')}</a>`;
 }
 
 /* صفحة التنبيهات (مشتركة بين الطالب وولي الأمر) */

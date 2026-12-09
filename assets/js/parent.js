@@ -43,28 +43,33 @@ const Pages = {
     const kids = Store.childrenOf(u.id);
     const sub = Store.where('subscriptions', (s) => s.parentId === u.id && s.status === 'active')[0];
     const plan = sub ? Store.find('plans', sub.planId) : Store.find('plans', 1);
-    const unread = Store.where('notifications', (n) => n.userId === u.id && !n.read).length;
-    const allAvg = kids.map((k) => Store.averageOf(k.id)).filter((x) => x !== null);
-    const avg = allAvg.length ? Math.round(allAvg.reduce((a, b) => a + b, 0) / allAvg.length) : null;
+    const notes = Store.where('notifications', (n) => n.userId === u.id).sort((a, b) => b.date.localeCompare(a.date));
+    const late = kids.reduce((n, k) => n + childTasks(k).late, 0);
 
     el.innerHTML = `
-      ${welcomeBanner(`مرحبًا بك يا ${esc(u.name)} في منصة مُعين 👋`, 'تابع مستوى أبنائك، واطّلع على اختباراتهم وشروحاتهم، واستقبل التنبيهات أولًا بأول.')}
-      <div class="grid grid-4">
-        ${statCard('users', '', kids.length, 'أبنائي')}
-        ${statCard('crown', 'tone-amber', esc(plan.name.replace('الباقة ', '')), 'الاشتراك')}
-        ${statCard('trend', 'tone-green', avg === null ? '—' : avg + '%', 'مستوى الأداء')}
-        ${statCard('bell', 'tone-red', unread, 'تنبيهات جديدة')}
-      </div>
-      <section class="card">
-        <div class="card-head"><h3>${icon('users')} أبنائي</h3><a class="btn btn-sm btn-primary" href="children.html">${icon('plus', 'icon-sm')} إضافة طفل</a></div>
-        ${kids.length ? `<div class="grid grid-2">${kids.map(childCard).join('')}</div>` : emptyState('لم تضف أي طفل بعد', 'userPlus')}
+      ${welcomeBanner(
+        `مرحبًا يا <span class="hl hl-mint">${esc(u.name)}</span>`,
+        kids.length
+          ? `تتابع ${kids.length === 1 ? 'طفلًا واحدًا' : kids.length === 2 ? 'طفلين' : kids.length + ' أبناء'}. ${late ? `<b>${late}</b> ${late === 1 ? 'مهمة متأخرة تحتاج' : 'مهام متأخرة تحتاج'} انتباهك.` : 'كل المهام في موعدها.'}`
+          : 'أضف طفلك لتبدأ متابعة مستواه ونتائجه.',
+        artImg('hero-kids.svg'),
+        `<a class="btn btn-primary" href="progress.html">${icon('chart', 'icon-sm')} متابعة المستوى</a><a class="btn btn-ghost" href="children.html">${icon('userPlus', 'icon-sm')} إضافة طفل</a>`
+      )}
+      <section>
+        <div class="section-title" style="margin-bottom:14px"><h2>أبنائي</h2></div>
+        ${kids.length ? `<div class="grid grid-2">${kids.map((k) => reportCard(k)).join('')}</div>` : noChildren()}
       </section>
-      <div class="grid grid-auto">
-        ${tile('children.html', 'userPlus', '', 'إضافة طفل')}
-        ${tile('progress.html', 'chart', 'tone-green', 'متابعة المستوى')}
-        ${tile('content.html', 'clipboard', 'tone-blue', 'الاختبارات والشروحات')}
-        ${tile('subscription.html', 'crown', 'tone-amber', 'الاشتراك')}
-        ${tile('notifications.html', 'bell', 'tone-red', 'التنبيهات')}
+      <div class="grid grid-main">
+        <section class="card">
+          <div class="card-head"><h3>${icon('bell')} آخر التنبيهات</h3><a class="btn btn-sm btn-soft" href="notifications.html">عرض الكل</a></div>
+          <div class="stack" style="gap:4px">${notes.slice(0, 4).map(notifItem).join('') || emptyState('لا توجد تنبيهات', 'bell')}</div>
+        </section>
+        <section class="card">
+          <div class="card-head"><h3>${icon('crown')} اشتراكي</h3></div>
+          <div class="display" style="font-size:24px">${esc(plan.name)}</div>
+          <p class="small muted">${sub ? `ينتهي في ${fmtDate(sub.end)}` : 'بدون اشتراك مدفوع'}</p>
+          <a class="btn btn-ghost btn-block" href="subscription.html">إدارة الاشتراك</a>
+        </section>
       </div>`;
   },
 
@@ -151,9 +156,9 @@ const Pages = {
         ${childPicker(u, child)}
       </div>
       <div class="grid grid-4">
-        <div class="card stat"><div class="ring" style="--p:${avg || 0};--c:var(--${scoreTone(avg) || 'primary'});width:70px;height:70px" data-label=""></div><div><div class="value">${avg === null ? '—' : avg + '%'}</div><div class="label">${levelLabel(avg)}</div></div></div>
+        <div class="card stat"><span class="pill-icon tone-${scoreTone(avg) || 'blue'}">${icon('trophy')}</span><div><div class="value">${avg === null ? '—' : avg + '%'}</div><div class="label">${levelLabel(avg)}</div></div></div>
         ${statCard('clipboard', 'tone-blue', results.length, 'اختبار منجز')}
-        ${statCard('checkCircle', 'tone-green', `${t.done}/${t.total}`, 'مهام منجزة')}
+        ${statCard('checkCircle', 'tone-green', `${t.done} من ${t.total}`, 'مهام منجزة')}
         ${statCard('alert', 'tone-red', t.late, 'مهام متأخرة')}
       </div>
       <div class="grid grid-2">
@@ -216,7 +221,7 @@ const Pages = {
     const sub = Store.where('subscriptions', (s) => s.parentId === u.id && s.status === 'active')[0];
     const currentId = sub ? sub.planId : 1;
     el.innerHTML = `
-      ${sub ? `<section class="card row" style="background:var(--primary-50);border-color:var(--primary-100)">
+      ${sub ? `<section class="card row" style="background:var(--primary-soft);border-color:transparent">
         <span class="pill-icon tone-amber">${icon('crown')}</span>
         <div style="flex:1"><b>اشتراكك الحالي: ${esc(Store.find('plans', sub.planId).name)}</b><div class="small muted">من ${fmtDate(sub.start)} إلى ${fmtDate(sub.end)}</div></div>
         <span class="badge badge-green">فعّال</span></section>` : ''}
@@ -256,7 +261,7 @@ function childCard(k, withUnlink = false) {
       <b>${esc(k.name)}</b><div class="small muted">${gradeName(k.grade)}</div>
       <div class="row small" style="margin-top:6px;flex-wrap:wrap;gap:6px">
         <span class="badge badge-${scoreTone(avg) || 'blue'}">${levelLabel(avg)}${avg !== null ? ' • ' + avg + '%' : ''}</span>
-        <span class="badge">${t.done}/${t.total} مهام</span>
+        <span class="badge">${t.done} من ${t.total} مهام</span>
       </div>
     </div>
     <div class="stack" style="gap:6px">
@@ -264,4 +269,27 @@ function childCard(k, withUnlink = false) {
       ${withUnlink ? `<button class="btn btn-sm btn-danger" data-unlink="${k.id}">إلغاء الربط</button>` : ''}
     </div>
   </div>`;
+}
+
+/* بطاقة تقرير الطفل في الرئيسية */
+function reportCard(k) {
+  const avg = Store.averageOf(k.id);
+  const t = childTasks(k);
+  const last = Store.resultsOf(k.id).sort((a, b) => b.date.localeCompare(a.date))[0];
+  const lastEx = last && Store.find('exams', last.examId);
+  const pct = t.total ? Math.round((t.done / t.total) * 100) : 0;
+  return `<article class="card">
+    <div class="row" style="gap:14px;margin-bottom:16px">
+      ${avatar(k, 'avatar-lg')}
+      <div style="flex:1;min-width:0"><h3 class="display" style="font-size:22px;margin:0">${esc(k.name)}</h3><span class="small muted">${gradeName(k.grade)}</span></div>
+      <div class="score"><b>${avg === null ? '—' : avg}</b>${avg === null ? '' : '<span class="muted small">%</span>'}</div>
+    </div>
+    <div class="stack" style="gap:12px">
+      <div><div class="row-between small"><span>المستوى العام</span><span class="badge badge-${scoreTone(avg) || 'blue'}">${levelLabel(avg)}</span></div></div>
+      <div><div class="row-between small"><span>المهام المنجزة</span><b class="num">${t.done} من ${t.total}</b></div><div class="progress green" style="margin-top:6px"><span style="width:${pct}%"></span></div></div>
+      <div class="row-between small"><span>آخر اختبار</span><span class="muted">${lastEx ? `${esc(lastEx.title)} • <b style="color:var(--text)">${last.score}%</b>` : 'لم يختبر بعد'}</span></div>
+      ${t.late ? `<div class="row small" style="color:var(--red-fg)">${icon('alert', 'icon-sm')} ${t.late} ${t.late === 1 ? 'مهمة متأخرة' : 'مهام متأخرة'}</div>` : ''}
+    </div>
+    <a class="btn btn-soft btn-block" style="margin-top:16px" href="progress.html" onclick="localStorage.setItem('${CHILD_KEY}', ${k.id})">التقرير الكامل</a>
+  </article>`;
 }

@@ -32,7 +32,7 @@ $('#loginForm').addEventListener('submit', (e) => {
   if (!email || !password) return toast('أدخل البريد الإلكتروني وكلمة المرور', 'error');
   const res = Store.login(email, password);
   if (res.error) return toast(res.error, 'error');
-  toast(`مرحبًا ${res.user.name} 👋`);
+  toast(`مرحبًا ${res.user.name}`);
   setTimeout(() => goHome(res.user), 500);
 });
 
@@ -53,7 +53,7 @@ $$('#demoAccounts button').forEach((b) => (b.onclick = () => {
   goHome(res.user);
 }));
 
-$('#visitorBtn').onclick = () => toast('أنت الآن تتصفح كزائر، تعرّف على المنصة بالأسفل 👇');
+$('#visitorBtn').onclick = () => toast('أنت الآن تتصفح كزائر، تعرّف على المنصة بالأسفل');
 
 /* ---------------- إنشاء حساب ---------------- */
 let regRole = 'student';
@@ -80,57 +80,64 @@ $('#registerForm').addEventListener('submit', (e) => {
   Store.all('users').filter((u) => u.role === 'admin').forEach((a) => Store.notify(a.id, 'طلب تسجيل جديد', `${d.name.trim()} يطلب الانضمام للمنصة.`, 'user'));
   e.target.reset();
   setTab('login');
-  toast('تم إنشاء الحساب، بانتظار موافقة المدير ✅');
+  toast('تم إنشاء الحساب، بانتظار موافقة المدير');
 });
 
 /* ---------------- نبذة: أرقام سريعة ---------------- */
 $('#aboutStats').innerHTML = [
-  ['3', 'صفوف دراسية', 'cap', ''],
-  [Store.all('subjects').length, 'مادة دراسية', 'book', 'tone-pink'],
-  [Store.all('exams').length + Store.all('courses').length, 'اختبار وشرح', 'clipboard', 'tone-green'],
-].map(([v, l, ic, tone]) => `
-  <div class="card stat" style="padding:14px">
-    <span class="pill-icon ${tone}">${icon(ic)}</span>
-    <div><div class="value">${v}</div><div class="label">${l}</div></div>
-  </div>`).join('');
+  ['3', 'صفوف دراسية'],
+  [Store.all('subjects').length, 'مادة دراسية'],
+  [Store.all('exams').length + Store.all('courses').length, 'اختبار وشرح'],
+].map(([v, l]) => `<div><b>${v}</b><span>${l}</span></div>`).join('');
 
 /* ---------------- المزايا والخدمات ---------------- */
 const FEATURES = [
-  ['book', '', 'إدارة المواد', 'كل مواد صفك الدراسي مرتبة في مكان واحد مع الدروس المرتبطة بها.'],
-  ['clipboard', 'tone-blue', 'الاختبارات', 'اختبارات قصيرة لكل مادة، مع النتيجة والتصحيح فور الانتهاء.'],
-  ['play', 'tone-pink', 'الدورات والشروحات', 'شروحات مبسطة ودورات متكاملة تتابع تقدمك فيها درسًا بدرس.'],
-  ['checkCircle', 'tone-green', 'المهام والواجبات', 'أضف واجباتك وحدد مواعيدها وأنجزها لتبقى منظّمًا.'],
-  ['chart', 'tone-amber', 'متابعة المستوى', 'يرى ولي الأمر مستوى ابنه في كل مادة برسوم بيانية واضحة.'],
-  ['bell', 'tone-red', 'التنبيهات والتذكير', 'تنبيهات بالجرس للاختبارات الجديدة والمهام والنتائج.'],
+  ['book', '', 'موادك في دفاتر مرتبة', 'كل مواد صفك مع اختباراتها وشروحاتها في مكان واحد.'],
+  ['clipboard', 'tone-blue', 'اختبارات تُصحَّح فورًا', 'تعرف نتيجتك وأخطاءك لحظة التسليم، وتعيد المحاولة متى شئت.'],
+  ['play', 'tone-pink', 'دورات وشروحات', 'شروحات قصيرة ودورات كاملة، مع متابعة تقدمك درسًا بدرس.'],
+  ['calendar', 'tone-green', 'جدول مذاكرة يومي', 'مهامك مرتبة حسب موعد التسليم، وتنهيها بضغطة.'],
+  ['chart', 'tone-amber', 'متابعة ولي الأمر', 'مستوى كل مادة ونتيجة كل اختبار، بوضوح ودون إزعاج.'],
+  ['bell', 'tone-red', 'تنبيهات في وقتها', 'اختبار جديد، مهمة اقترب موعدها، أو نتيجة وصلت.'],
 ];
-$('#featuresGrid').innerHTML = FEATURES.map(([ic, tone, t, d]) => `
-  <article class="card feature">
+$('#featureList').innerHTML = FEATURES.map(([ic, tone, t, d]) => `
+  <div class="feature">
     <span class="pill-icon ${tone}">${icon(ic)}</span>
-    <h4>${t}</h4>
-    <p>${d}</p>
-  </article>`).join('');
+    <div><h4>${t}</h4><p>${d}</p></div>
+  </div>`).join('');
 
-/* ---------------- العبارات التحفيزية ---------------- */
-const quotes = Store.all('quotes');
-const QUOTE_ICONS = [['target', ''], ['trophy', 'tone-amber'], ['trend', 'tone-green'], ['star', 'tone-pink'], ['flame', 'tone-red']];
-$('#quoteBoard').innerHTML = `<h3 class="row" style="margin-bottom:6px">${icon('quote')} عبارات اليوم</h3>` +
-  quotes.map((q, i) => `<div class="quote"><span class="pill-icon ${QUOTE_ICONS[i % 5][1]}" style="width:36px;height:36px">${icon(QUOTE_ICONS[i % 5][0], 'icon-sm')}</span>${esc(q)}</div>`).join('');
-let qi = 0;
-const rot = $('#quoteRotator');
-function nextQuote() {
-  rot.style.opacity = 0;
-  setTimeout(() => { rot.textContent = `“${quotes[qi++ % quotes.length]}”`; rot.style.opacity = 1; }, 250);
-}
-nextQuote();
-setInterval(nextQuote, 3500);
+/* معاينة حقيقية لجدول الطالب من البيانات التجريبية */
+const demoTasks = [
+  { id: 0, title: 'حل تمارين صفحة 45', subjectId: 2, done: true },
+  { id: 0, title: 'مراجعة درس الخلية', subjectId: 3, done: false },
+  { id: 0, title: 'حفظ كلمات الوحدة الثالثة', subjectId: 6, done: false },
+];
+$('#peekTasks').innerHTML = demoTasks.map((t) => `
+  <div class="task ${t.done ? 'done' : ''}">
+    <span class="check">${icon('check', 'icon-sm')}</span>
+    <div style="flex:1;min-width:0"><div class="title">${esc(t.title)}</div><div class="xs muted">${subjectName(t.subjectId)}</div></div>
+  </div>`).join('');
+
+/* ---------------- جدار العبارات التحفيزية ---------------- */
+const NOTE_TONES = ['', 'pink', 'mint', 'lilac', 'blue'];
+$('#notesWall').innerHTML = Store.all('quotes').map((q, i) =>
+  `<figure class="note ${NOTE_TONES[i % NOTE_TONES.length]}" style="margin:0">${esc(q)}</figure>`).join('');
+
+/* حد سفلي للشريط العلوي عند التمرير */
+const header = $('.site-header');
+const onScroll = () => header.classList.toggle('scrolled', window.scrollY > 8);
+window.addEventListener('scroll', onScroll, { passive: true });
+onScroll();
+
+/* زر الوضع النهاري/الليلي في الشريط العلوي */
+$('#themeSlot').outerHTML = themeButton();
 
 /* لو المستخدم مسجل دخول مسبقًا نعرض له زر الرجوع للوحته */
 const logged = Store.currentUser();
 if (logged) {
   $('#loginForm').insertAdjacentHTML('afterbegin', `
-    <div class="card row" style="padding:12px;margin-bottom:14px;background:var(--primary-50)">
+    <div class="row" style="padding:12px;margin-bottom:14px;border-radius:14px;background:var(--primary-soft)">
       ${avatar(logged, 'avatar-sm')}
-      <div style="flex:1"><b>${esc(logged.name)}</b><br><span class="small muted">أنت مسجل دخول</span></div>
+      <div style="flex:1;line-height:1.5"><b>${esc(logged.name)}</b><br><span class="xs muted">أنت مسجّل الدخول</span></div>
       <a class="btn btn-primary btn-sm" href="${HOME_OF[logged.role]}">لوحتي</a>
     </div>`);
 }
