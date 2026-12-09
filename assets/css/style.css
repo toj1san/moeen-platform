@@ -1,7 +1,7 @@
 /* ==========================================================
    منصة مُعين – مساعد الطالب
    نظام التصميم: «دفتر المذاكرة»
-   ورق دافئ + حبر بنفسجي + أقلام تظليل + ملاحظات لاصقة
+   ورق بلمسة خضراء + حبر أخضر + سبّورة خضراء + أقلام تظليل + ملاحظات لاصقة
    ----------------------------------------------------------
    كل الألوان والمقاسات متغيرات هنا في الأعلى.
    الوضع الليلي: نفس المتغيرات بقيم مختلفة تحت [data-theme="dark"]
@@ -12,29 +12,29 @@
   color-scheme: light;
 
   /* الخلفيات والأسطح */
-  --bg: #f8f6f1;            /* لون الورق */
-  --bg-tint: #f0ecfa;       /* ورق بلمسة بنفسجية للأقسام */
+  --bg: #f3f8f0;            /* لون الورق: أخضر فاتح جدًا */
+  --bg-tint: #e3f1de;       /* أخضر فاتح للأقسام */
   --surface: #ffffff;
-  --surface-2: #f5f2fc;     /* تعبئة خفيفة داخل البطاقات */
-  --text: #221a3f;          /* لون الحبر */
-  --muted: #5f587a;
-  --border: #e5dfee;
-  --border-strong: #cfc6e2;
+  --surface-2: #edf6ea;     /* تعبئة خفيفة داخل البطاقات */
+  --text: #17301f;          /* لون الحبر: أخضر داكن */
+  --muted: #51675a;
+  --border: #d6e6d0;
+  --border-strong: #b6d0ae;
 
-  /* اللون الأساسي (الحبر البنفسجي) */
-  --primary: #5a3ec8;
-  --primary-hover: #4a2fb0;
+  /* اللون الأساسي (الأخضر) */
+  --primary: #287a49;       /* تباين 5:1 مع النص الأبيض */
+  --primary-hover: #1f673c;
   --on-primary: #ffffff;
-  --primary-soft: #ece7ff;
-  --primary-soft-text: #4126a6;
+  --primary-soft: #d9f0de;  /* أخضر فاتح للخلفيات والأزرار الهادئة */
+  --primary-soft-text: #1b5732;
 
-  /* القائمة الجانبية */
-  --rail: #241a52;
-  --rail-text: #d4cdf4;
-  --rail-muted: #a59cd4;
+  /* القائمة الجانبية (أخضر السبّورة) */
+  --rail: #173d2a;
+  --rail-text: #d3eadb;
+  --rail-muted: #9cc2a8;
   --rail-hover: rgba(255, 255, 255, .08);
-  --rail-active-bg: #f8f6f1;
-  --rail-active-text: #241a52;
+  --rail-active-bg: #f3f8f0;
+  --rail-active-text: #173d2a;
 
   /* أقلام التظليل (للملاحظات اللاصقة والتظليل) */
   --hl-yellow: #ffe27a;
@@ -56,9 +56,9 @@
   --badge-red: #c42a3a; /* شارات العدّ: تباين 5:1 مع الأبيض */
 
   /* الظلال */
-  --shadow-1: 0 1px 2px rgba(34, 26, 63, .05), 0 2px 8px rgba(34, 26, 63, .04);
-  --shadow-2: 0 18px 40px -14px rgba(34, 26, 63, .28);
-  --shadow-note: 0 14px 20px -12px rgba(34, 26, 63, .35);
+  --shadow-1: 0 1px 2px rgba(23, 48, 31, .05), 0 2px 8px rgba(23, 48, 31, .04);
+  --shadow-2: 0 18px 40px -14px rgba(23, 48, 31, .28);
+  --shadow-note: 0 14px 20px -12px rgba(23, 48, 31, .35);
 
   /* الخطوط */
   --font-body: "IBM Plex Sans Arabic", "Segoe UI", Tahoma, system-ui, sans-serif;
@@ -86,29 +86,29 @@
 /* ---------- 2) المتغيرات: الوضع الليلي ---------- */
 [data-theme="dark"] {
   color-scheme: dark;
-  --bg: #15112a;
-  --bg-tint: #1a1534;
-  --surface: #1f1a3b;
-  --surface-2: #272047;
-  --text: #eeeaf9;
-  --muted: #aca4cb;
-  --border: #332b58;
-  --border-strong: #493f76;
+  --bg: #0f1a14;
+  --bg-tint: #13221a;
+  --surface: #17271e;
+  --surface-2: #1e3126;
+  --text: #e6f2ea;
+  --muted: #a3bdab;
+  --border: #284032;
+  --border-strong: #3a5847;
 
-  --primary: #a18bff;
-  --primary-hover: #b6a5ff;
-  --on-primary: #150e33;
-  --primary-soft: #2f2663;
-  --primary-soft-text: #d3c8ff;
+  --primary: #7fd69a;       /* أخضر فاتح على الخلفية الداكنة */
+  --primary-hover: #9ae2b0;
+  --on-primary: #0b2214;
+  --primary-soft: #1f3d2b;
+  --primary-soft-text: #bdeccc;
 
-  --rail: #0f0b21;
-  --rail-text: #cbc3ee;
-  --rail-muted: #8d84b8;
+  --rail: #09130d;
+  --rail-text: #cfe6d7;
+  --rail-muted: #89aa94;
   --rail-hover: rgba(255, 255, 255, .06);
-  --rail-active-bg: #2f2663;
+  --rail-active-bg: #1f3d2b;
   --rail-active-text: #ffffff;
 
-  --hl-mark: rgba(161, 139, 255, .38);
+  --hl-mark: rgba(127, 214, 154, .32);
 
   --pink-bg: #3a1e36;  --pink-fg: #ffa3cb;
   --green-bg: #15362a; --green-fg: #84deae;
@@ -189,7 +189,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 }
 .btn:active { transform: translateY(1px); }
 .btn:disabled { opacity: .5; cursor: not-allowed; transform: none; }
-.btn-primary { background: var(--primary); color: var(--on-primary); box-shadow: 0 2px 0 rgba(34, 26, 63, .18); }
+.btn-primary { background: var(--primary); color: var(--on-primary); box-shadow: 0 2px 0 rgba(23, 48, 31, .18); }
 .btn-primary:hover { background: var(--primary-hover); }
 .btn-soft { background: var(--primary-soft); color: var(--primary-soft-text); }
 .btn-soft:hover { background: color-mix(in srgb, var(--primary-soft) 70%, var(--primary) 30%); }
@@ -372,7 +372,7 @@ table.table { width: 100%; border-collapse: collapse; min-width: 600px; font-var
 .topbar .spacer { flex: 1; }
 .topbar .menu-btn { display: none; }
 .content { padding: 28px 32px 48px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 22px; width: 100%; max-width: var(--content-max); }
-.overlay { position: fixed; inset: 0; background: rgba(15, 10, 35, .45); z-index: 35; display: none; }
+.overlay { position: fixed; inset: 0; background: rgba(8, 20, 13, .45); z-index: 35; display: none; }
 
 /* قائمة التنبيهات المنسدلة */
 .dot { position: absolute; top: 5px; inset-inline-end: 5px; min-width: 17px; height: 17px; padding: 0 4px; border-radius: 99px; background: var(--badge-red); color: #fff; font-size: 11px; font-weight: 700; display: grid; place-items: center; line-height: 1; }
@@ -514,7 +514,7 @@ table.table { width: 100%; border-collapse: collapse; min-width: 600px; font-var
    8) النافذة المنبثقة والرسائل السريعة
    ========================================================== */
 .modal-backdrop {
-  position: fixed; inset: 0; background: rgba(15, 10, 35, .5); z-index: 100;
+  position: fixed; inset: 0; background: rgba(8, 20, 13, .5); z-index: 100;
   display: grid; place-items: center; padding: 16px; animation: fade var(--t-fast) var(--ease);
 }
 .modal {
@@ -532,10 +532,10 @@ table.table { width: 100%; border-collapse: collapse; min-width: 600px; font-var
 .toasts { position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%); z-index: 200; display: grid; gap: 8px; justify-items: center; }
 .toast {
   display: flex; align-items: center; gap: 10px; padding: 12px 18px; border-radius: 13px;
-  background: #221a3f; color: #fff; box-shadow: var(--shadow-2); font-weight: 600; font-size: var(--fs-sm);
+  background: #17301f; color: #fff; box-shadow: var(--shadow-2); font-weight: 600; font-size: var(--fs-sm);
   animation: pop var(--t-base) var(--ease);
 }
-[data-theme="dark"] .toast { background: #eeeaf9; color: #221a3f; }
+[data-theme="dark"] .toast { background: #e6f2ea; color: #17301f; }
 .toast.success .icon { color: #6fe0a8; }
 .toast.error .icon { color: #ff8fa0; }
 [data-theme="dark"] .toast.success .icon { color: #1b734b; }
