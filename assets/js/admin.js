@@ -212,8 +212,9 @@ const Pages = {
         <section class="card"><div class="card-head"><h3>${l}</h3><span class="badge">${rp[r].length} صلاحيات</span></div>
         <div class="stack" style="gap:6px">${rp[r].map((k) => { const p = perms.find((x) => x.key === k); return p ? `<div class="row small">${icon('check', 'icon-sm')} ${esc(p.label)}</div>` : ''; }).join('')}</div></section>`).join('')}</div>`;
     $('#savePerms').onclick = () => {
-      roles.forEach(([r]) => (rp[r] = $$(`[data-role="${r}"]`, el).filter((c) => c.checked).map((c) => c.dataset.perm)));
-      Store.save();
+      const next = {};
+      roles.forEach(([r]) => (next[r] = $$(`[data-role="${r}"]`, el).filter((c) => c.checked).map((c) => c.dataset.perm)));
+      Store.setPermissions(next);
       toast('تم حفظ الصلاحيات');
       App.render();
     };

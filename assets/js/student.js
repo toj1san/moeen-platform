@@ -332,7 +332,7 @@ function examModal(id, u) {
         $('#submitExam', m).remove();
         $('#examResult', m).innerHTML = `<div class="card row" style="background:var(--${scoreTone(score)}-bg);border:0">
           <span class="pill-icon tone-${scoreTone(score)}">${icon(score >= 60 ? 'trophy' : 'refresh')}</span>
-          <div><h3 style="margin:0">نتيجتك: ${score}% (${correct} من ${ex.questions.length})</h3><span class="muted">${score >= 85 ? 'ممتاز! استمر' : score >= 60 ? 'جيد، راجع الأخطاء لتتحسن' : 'لا بأس، راجع الشرح وحاول مرة أخرى'}</span></div></div>`;
+          <div><h3 style="margin:0">نتيجتك: <bdi dir="ltr">${score}%</bdi> (${correct} من ${ex.questions.length})</h3><span class="muted">${score >= 85 ? 'ممتاز! استمر' : score >= 60 ? 'جيد، راجع الأخطاء لتتحسن' : 'لا بأس، راجع الشرح وحاول مرة أخرى'}</span></div></div>`;
         $('#examResult', m).scrollIntoView({ behavior: 'smooth', block: 'center' });
         App.render();
       };
@@ -356,8 +356,7 @@ function courseModal(id, u) {
     $$('[data-lesson]', m).forEach((b) => (b.onclick = () => {
       const i = Number(b.dataset.lesson);
       if (!p) p = Store.insert('courseProgress', { studentId: u.id, courseId: c.id, done: [] });
-      p.done = p.done.includes(i) ? p.done.filter((x) => x !== i) : [...p.done, i];
-      Store.save();
+      Store.update('courseProgress', p.id, { done: p.done.includes(i) ? p.done.filter((x) => x !== i) : [...p.done, i] });
       draw(m);
       App.render();
     }));

@@ -37,18 +37,16 @@ $('#loginForm').addEventListener('submit', (e) => {
 });
 
 /* حسابات تجريبية بضغطة واحدة */
+const DEMO_PASSWORD = '123456';
 const DEMOS = [
-  { email: 'ali@moeen.sa', label: 'طالب' },
-  { email: 'mother@moeen.sa', label: 'ولية أمر' },
-  { email: 'admin@moeen.sa', label: 'المدير' },
+  { email: 'ali@moeen.sa', label: 'طالب', role: 'student', gender: 'm' },
+  { email: 'mother@moeen.sa', label: 'ولية أمر', role: 'parent', gender: 'f' },
+  { email: 'admin@moeen.sa', label: 'المدير', role: 'admin', gender: 'm' },
 ];
-$('#demoAccounts').innerHTML = DEMOS.map((d) => {
-  const u = Store.all('users').find((x) => x.email === d.email);
-  return u ? `<button type="button" data-email="${u.email}"><img src="${avatarSrc(u)}" alt="">${d.label}</button>` : '';
-}).join('');
+$('#demoAccounts').innerHTML = DEMOS.map((d) =>
+  `<button type="button" data-email="${d.email}"><img src="${avatarSrc(d)}" alt="">${d.label}</button>`).join('');
 $$('#demoAccounts button').forEach((b) => (b.onclick = () => {
-  const u = Store.all('users').find((x) => x.email === b.dataset.email);
-  const res = Store.login(u.email, u.password);
+  const res = Store.login(b.dataset.email, DEMO_PASSWORD);
   if (res.error) return toast(res.error, 'error');
   goHome(res.user);
 }));

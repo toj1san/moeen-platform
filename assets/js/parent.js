@@ -110,8 +110,7 @@ const Pages = {
 
     $('#linkForm').onsubmit = (e) => {
       e.preventDefault();
-      const email = formData(e.target).email.trim().toLowerCase();
-      const child = Store.all('users').find((x) => x.email.toLowerCase() === email && x.role === 'student');
+      const child = Store.findStudent(formData(e.target).email);
       if (!child) return toast('لا يوجد طالب بهذا البريد', 'error');
       if (child.status !== 'active') return toast('حساب الطفل لم يُفعّل بعد من المدير', 'error');
       if (kids.some((k) => k.id === child.id)) return toast('هذا الطفل مرتبط بحسابك مسبقًا', 'error');

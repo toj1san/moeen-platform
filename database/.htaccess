@@ -1,0 +1,2 @@
+# ملف القاعدة لا يُفتح من المتصفح (يُستورد من phpMyAdmin فقط)
+Require all denied

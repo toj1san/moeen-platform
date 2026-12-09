@@ -1,0 +1,16 @@
+# ==========================================================
+# إعدادات Apache (تعمل على XAMPP فقط، ويتجاهلها GitHub Pages)
+# ==========================================================
+DirectoryIndex index.php index.html
+
+# الروابط داخل المنصة مكتوبة .html؛ على الخادم نخدمها من ملف .php المقابل
+# (مثال: student/exams.html  ←  student/exams.php المحمي بالجلسة)
+RewriteEngine On
+RewriteCond %{REQUEST_FILENAME} ^(.+)\.html$
+RewriteCond %1.php -f
+RewriteRule ^(.*)\.html$ $1.php [L]
+
+# منع فتح ملفات الإعدادات المحلية من المتصفح
+<FilesMatch "^config\.local\.php$">
+  Require all denied
+</FilesMatch>

@@ -147,8 +147,7 @@ const App = {
       ${notifPage ? `<a class="btn btn-ghost btn-block btn-sm" href="${notifPage}" style="margin-top:6px">عرض كل التنبيهات</a>` : ''}`;
     const markAll = $('#markAll');
     if (markAll) markAll.onclick = () => {
-      list.forEach((n) => (n.read = true));
-      Store.save();
+      Store.markRead(list);
       App.render();
     };
   },
@@ -202,7 +201,7 @@ function notificationsPage(el, u) {
       <div class="stack" style="gap:6px">${list.map((n) => `<div class="row" style="align-items:flex-start"><div style="flex:1">${notifItem(n)}</div>
         <button class="icon-btn" data-del-n="${n.id}" aria-label="حذف التنبيه" style="width:34px;height:34px;margin-top:10px">${icon('trash', 'icon-sm')}</button></div>`).join('') || emptyState('لا توجد تنبيهات', 'bell')}</div>
     </section>`;
-  $('#readAll').onclick = () => { list.forEach((n) => (n.read = true)); Store.save(); App.render(); };
+  $('#readAll').onclick = () => { Store.markRead(list); App.render(); };
   $$('[data-del-n]', el).forEach((b) => (b.onclick = () => { Store.remove('notifications', b.dataset.delN); App.render(); }));
 }
 
