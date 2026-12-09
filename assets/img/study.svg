@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 180" role="img" aria-label="كتب وحاسوب">
+  <ellipse cx="120" cy="160" rx="105" ry="14" fill="#e3d9ff"/>
+  <!-- نبتة -->
+  <rect x="190" y="118" width="26" height="34" rx="6" fill="#ef8db5"/>
+  <path d="M203 118c-2-18-14-26-22-24 4 10 12 18 22 24ZM203 118c2-22 14-30 24-28-4 12-12 22-24 28Z" fill="#3fb67e"/>
+  <!-- كومة كتب -->
+  <rect x="22" y="132" width="86" height="20" rx="4" fill="#7c5cd6"/>
+  <rect x="30" y="112" width="74" height="20" rx="4" fill="#f0a830"/>
+  <rect x="26" y="92" width="80" height="20" rx="4" fill="#4f94e8"/>
+  <path d="M32 142h70M38 122h60M34 102h66" stroke="#fff" stroke-opacity=".55" stroke-width="2.5"/>
+  <!-- حاسوب -->
+  <rect x="94" y="54" width="96" height="66" rx="8" fill="#2d2848"/>
+  <rect x="101" y="61" width="82" height="52" rx="4" fill="#f6f2ff"/>
+  <path d="M84 120h116l-8 14H92Z" fill="#c9b8fb"/>
+  <!-- قبعة على الشاشة -->
+  <path d="M124 82 142 74l18 8-18 8Z" fill="#7c5cd6"/>
+  <path d="M131 86v6c0 2 5 4 11 4s11-2 11-4v-6l-11 4Z" fill="#5535a8"/>
+  <!-- فقاعة -->
+  <circle cx="60" cy="50" r="22" fill="#fff" stroke="#ece6ff" stroke-width="3"/>
+  <path d="m52 50 6 6 11-12" stroke="#3fb67e" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#9b7cf0"/>
+      <stop offset="1" stop-color="#6847c4"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="18" fill="url(#g)"/>
+  <!-- كتاب مفتوح -->
+  <path d="M12 30c6-2 13-1.5 20 2v20c-7-3.5-14-4-20-2Z" fill="#fff"/>
+  <path d="M52 30c-6-2-13-1.5-20 2v20c7-3.5 14-4 20-2Z" fill="#efe8ff"/>
+  <path d="M32 32v20" stroke="#c9b8fb" stroke-width="1.5"/>
+  <!-- قبعة التخرج -->
+  <path d="M16 19 32 12l16 7-16 7Z" fill="#2d2848"/>
+  <path d="M22 22v5c0 2 4.5 4 10 4s10-2 10-4v-5l-10 4.5Z" fill="#3d3660"/>
+  <path d="M47 19v8" stroke="#f0a830" stroke-width="2" stroke-linecap="round"/>
+  <circle cx="47" cy="28" r="2" fill="#f0a830"/>
+</svg>

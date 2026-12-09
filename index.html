@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>منصة مُعين | مساعد الطالب</title>
+  <meta name="description" content="منصة مُعين: منصة تعليمية تساعد طلاب المرحلة المتوسطة على تنظيم دراستهم، ويتابع منها أولياء الأمور مستوى أبنائهم.">
+  <link rel="icon" href="assets/img/logo.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body class="landing" data-base="">
+
+  <!-- ============ الشريط العلوي ============ -->
+  <header class="site-header">
+    <div class="container">
+      <a class="brand" href="#top" style="padding:0">
+        <img src="assets/img/logo.svg" alt="">
+        <span><b>منصة مُعين</b><small>مساعد الطالب</small></span>
+      </a>
+      <nav class="site-nav" aria-label="روابط الصفحة">
+        <a href="#about">نبذة عن المنصة</a>
+        <a href="#features">المزايا والخدمات</a>
+        <a href="#roles">لمن المنصة؟</a>
+        <a href="#quotes">عبارات تحفيزية</a>
+      </nav>
+      <a href="#login" class="btn btn-primary btn-sm" data-goto-login><span class="hide-sm">تسجيل الدخول</span><span class="sr-only">تسجيل الدخول</span><svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h3"/><path d="m14 8 4 4-4 4"/><path d="M18 12H8"/></svg></a>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- ============ الواجهة الرئيسية + تسجيل الدخول ============ -->
+    <section class="container hero">
+      <div class="hero-text">
+        <span class="badge" style="margin-bottom:14px">✨ للمرحلة المتوسطة</span>
+        <h1>منصة <span>مُعين</span><br>رفيقك في رحلة الدراسة</h1>
+        <p class="lead">منصة تعليمية تساعد الطالب على تنظيم دراسته وإدارة مهامه وواجباته، ويتابع منها ولي الأمر مستوى أبنائه خطوة بخطوة.</p>
+        <div class="hero-actions">
+          <a href="#login" class="btn btn-primary" data-goto-login>ابدأ الآن</a>
+          <a href="#features" class="btn btn-ghost">تعرّف على المزايا</a>
+        </div>
+        <div class="grade-chips">
+          <span class="badge badge-pink">الأول المتوسط</span>
+          <span class="badge badge-blue">الثاني المتوسط</span>
+          <span class="badge badge-green">الثالث المتوسط</span>
+        </div>
+        <img src="assets/img/hero-kids.svg" alt="طالب وطالبة" style="width:min(420px,100%);margin-top:18px">
+      </div>
+
+      <!-- بطاقة الدخول -->
+      <div class="card auth-card" id="login">
+        <div class="head">
+          <span class="pill-icon" id="authIcon"></span>
+          <div>
+            <h2 style="margin:0;font-size:22px" id="authTitle">تسجيل الدخول</h2>
+            <span class="muted small" id="authSub">أهلًا بعودتك! أدخل بياناتك للمتابعة</span>
+          </div>
+        </div>
+
+        <div class="segmented" role="tablist" style="margin-bottom:18px">
+          <button class="active" data-tab="login" role="tab">تسجيل الدخول</button>
+          <button data-tab="register" role="tab">حساب جديد</button>
+        </div>
+
+        <!-- نموذج الدخول -->
+        <form id="loginForm" novalidate>
+          <div class="field">
+            <label for="loginEmail">البريد الإلكتروني</label>
+            <div class="input-icon" data-icon="mail"><input class="input" id="loginEmail" name="email" type="email" placeholder="example@moeen.sa" autocomplete="username" required></div>
+          </div>
+          <div class="field">
+            <label for="loginPass">كلمة المرور</label>
+            <div class="input-icon" data-icon="lock"><input class="input" id="loginPass" name="password" type="password" placeholder="••••••" autocomplete="current-password" required></div>
+          </div>
+          <button class="btn btn-primary btn-block" type="submit">تسجيل الدخول</button>
+          <div class="divider">أو جرّب حسابًا تجريبيًا</div>
+          <div class="demo-accounts" id="demoAccounts"></div>
+          <a href="#about" class="btn btn-ghost btn-block" style="margin-top:12px" id="visitorBtn">الاطلاع على المنصة كزائر</a>
+        </form>
+
+        <!-- نموذج التسجيل -->
+        <form id="registerForm" class="hidden" novalidate>
+          <div class="field">
+            <label>نوع الحساب</label>
+            <div class="segmented" id="roleSwitch">
+              <button type="button" class="active" data-role="student">طالب / طالبة</button>
+              <button type="button" data-role="parent">ولي / ولية أمر</button>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="field">
+              <label for="regName">الاسم</label>
+              <input class="input" id="regName" name="name" required placeholder="الاسم الكامل">
+            </div>
+            <div class="field">
+              <label for="regGender">الجنس</label>
+              <select class="select" id="regGender" name="gender"><option value="m">ذكر</option><option value="f">أنثى</option></select>
+            </div>
+          </div>
+          <div class="field" id="gradeField">
+            <label for="regGrade">الصف الدراسي</label>
+            <select class="select" id="regGrade" name="grade"></select>
+          </div>
+          <div class="field">
+            <label for="regEmail">البريد الإلكتروني</label>
+            <input class="input" id="regEmail" name="email" type="email" required placeholder="example@moeen.sa" autocomplete="email">
+          </div>
+          <div class="field">
+            <label for="regPass">كلمة المرور</label>
+            <input class="input" id="regPass" name="password" type="password" required minlength="6" placeholder="6 أحرف على الأقل" autocomplete="new-password">
+          </div>
+          <button class="btn btn-primary btn-block" type="submit">إنشاء الحساب</button>
+          <p class="small muted" style="margin:10px 0 0;text-align:center">سيبقى الحساب بانتظار موافقة مدير النظام.</p>
+        </form>
+      </div>
+    </section>
+
+    <!-- ============ نبذة عن المنصة ============ -->
+    <section class="section" id="about" style="background:#fff">
+      <div class="container grid grid-2" style="align-items:center;gap:40px">
+        <img src="assets/img/study.svg" alt="" style="width:min(440px,100%);margin-inline:auto">
+        <div>
+          <span class="badge" style="margin-bottom:10px">نبذة عن المنصة</span>
+          <h2 style="font-size:clamp(24px,3vw,34px)">مُعين… مساعدك الدراسي اليومي</h2>
+          <p class="muted" style="font-size:17px">منصة تعليمية مخصّصة لطلاب وطالبات المرحلة المتوسطة (من الأول حتى الثالث المتوسط)، تجمع المواد والاختبارات والدورات والشروحات والمهام في مكان واحد، وتتيح لولي الأمر متابعة مستوى أبنائه وتلقّي التنبيهات أولًا بأول.</p>
+          <div class="grid grid-3" style="margin-top:20px" id="aboutStats"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ المزايا والخدمات ============ -->
+    <section class="section" id="features">
+      <div class="container">
+        <div class="section-head">
+          <span class="eyebrow">المزايا والخدمات</span>
+          <h2>كل ما يحتاجه الطالب في مكان واحد</h2>
+          <p class="muted">خدمات مصممة لتسهيل الدراسة على الطالب والمتابعة على ولي الأمر.</p>
+        </div>
+        <div class="grid grid-3" id="featuresGrid"></div>
+      </div>
+    </section>
+
+    <!-- ============ لمن المنصة ============ -->
+    <section class="section" id="roles" style="background:#fff">
+      <div class="container">
+        <div class="section-head">
+          <span class="eyebrow">لمن المنصة؟</span>
+          <h2>حساب لكل فرد في العائلة</h2>
+        </div>
+        <div class="grid grid-2">
+          <div class="card role-card">
+            <img src="assets/img/avatar-boy.svg" alt="">
+            <div>
+              <h3>الطالب والطالبة</h3>
+              <ul>
+                <li>حسابي الدراسي وموادي حسب الصف</li>
+                <li>حل الاختبارات ومعرفة النتيجة فورًا</li>
+                <li>مشاهدة الدورات والشروحات</li>
+                <li>تنظيم المهام والواجبات وإنهاؤها</li>
+              </ul>
+            </div>
+          </div>
+          <div class="card role-card">
+            <img src="assets/img/avatar-mother.svg" alt="">
+            <div>
+              <h3>ولي الأمر وولية الأمر</h3>
+              <ul>
+                <li>إضافة الأبناء وربط حساباتهم</li>
+                <li>متابعة مستوى كل طالب بالرسوم البيانية</li>
+                <li>الاطلاع على الاختبارات والشروحات</li>
+                <li>تنبيهات فورية بالجرس 🔔</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ عبارات تحفيزية ============ -->
+    <section class="section" id="quotes">
+      <div class="container grid grid-2" style="align-items:center;gap:40px">
+        <div>
+          <span class="badge badge-pink" style="margin-bottom:10px">عبارات تحفيزية</span>
+          <h2 style="font-size:clamp(24px,3vw,34px)">جرعة حماس لكل يوم 💜</h2>
+          <p class="quote-rotator" id="quoteRotator" aria-live="polite"></p>
+        </div>
+        <div class="quote-board" id="quoteBoard"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="row">
+        <img src="assets/img/logo.svg" alt="" style="width:40px">
+        <div><b>منصة مُعين – مساعد الطالب</b><br><span class="small">مشروع تخرج • منصة تعليمية للمرحلة المتوسطة</span></div>
+      </div>
+      <span class="small">نسخة تصميم تجريبية • البيانات محفوظة في متصفحك فقط</span>
+    </div>
+  </footer>
+
+  <script src="assets/js/icons.js"></script>
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/store.js"></script>
+  <script src="assets/js/ui.js"></script>
+  <script src="assets/js/landing.js"></script>
+</body>
+</html>

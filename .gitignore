@@ -1,0 +1,21 @@
+# أنظمة التشغيل
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# المحررات
+.vscode/*
+!.vscode/extensions.json
+.idea/
+
+# ملفات مؤقتة
+*.log
+*.tmp
+node_modules/
+
+# إعدادات XAMPP/PHP المحلية (المرحلة الثانية)
+config.local.php
+.env
+
+# إعدادات Claude المحلية
+.claude/
