@@ -42,9 +42,9 @@ function serverRequest(file, body) {
 }
 
 /* عند رفض الخادم لعملية: نعرض الرسالة ونوقف باقي الخطوات */
-function serverWrite(body) {
+function serverWrite(body, file = 'save.php') {
   try {
-    return serverRequest('save.php', body);
+    return serverRequest(file, body);
   } catch (e) {
     toast(e.message, 'error');
     e.handled = true;
@@ -147,6 +147,27 @@ const Store = {
       ? serverWrite({ action: 'setPermissions', rolePermissions }).rolePermissions
       : rolePermissions;
     this.save();
+  },
+
+  /* تسليم اختبار: answers = رقم الخيار المختار لكل سؤال (يبدأ من 0)
+     يرجع { score, correct, total, key } حيث key = الإجابات الصحيحة.
+     على الخادم: التصحيح والحفظ وتنبيه ولي الأمر كلها في api/exam.php
+     (الإجابات الصحيحة لا تصل للمتصفح إلا بعد التسليم). */
+  submitExam(examId, answers) {
+    if (SERVER) {
+      const res = serverWrite({ examId, answers }, 'exam.php');
+      this.db.examResults.push(res.result);
+      return res;
+    }
+    const ex = this.find('exams', examId);
+    const u = this.currentUser();
+    const key = ex.questions.map((q) => q.answer);
+    const correct = key.filter((a, i) => a === answers[i]).length;
+    const score = Math.round((correct / key.length) * 100);
+    this.insert('examResults', { studentId: u.id, examId: ex.id, score, date: today() });
+    this.where('parentChildren', (l) => l.studentId === u.id).forEach((l) =>
+      this.notify(l.parentId, 'نتيجة اختبار', `${u.name} حصل على ${score}% في اختبار ${ex.title}.`, 'exam'));
+    return { score, correct, total: key.length, key };
   },
 
   /* البحث عن طالب ببريده (ولي الأمر يربط طفله) */

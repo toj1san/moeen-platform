@@ -292,10 +292,7 @@ function authorize(?array $me, string $action, string $table, array $row, ?array
             case 'tasks':
                 if ($action !== 'insert' && (!$old || $old['studentId'] !== $myId)) $deny();
                 return only_keys($row, ['title', 'subjectId', 'due', 'done']) + ($action === 'insert' ? ['studentId' => $myId] : []);
-            case 'examResults':
-                if ($action !== 'insert') $deny();
-                $score = max(0, min(100, (int) ($row['score'] ?? 0)));
-                return ['studentId' => $myId, 'examId' => (int) ($row['examId'] ?? 0), 'score' => $score, 'date' => today()];
+            /* examResults: لا يحفظها الطالب مباشرة؛ الخادم يصححها في api/exam.php */
             case 'courseProgress':
                 if ($action === 'remove' || ($action === 'update' && (!$old || $old['studentId'] !== $myId))) $deny();
                 $done = array_values(array_unique(array_map('intval', (array) ($row['done'] ?? []))));
@@ -331,8 +328,18 @@ function authorize(?array $me, string $action, string $table, array $row, ?array
     return [];
 }
 
+/* الاختبارات بدون الإجابات الصحيحة (لغير المدير): التصحيح يتم في api/exam.php */
+function exams_without_answers(): array
+{
+    return array_map(function ($e) {
+        $e['questions'] = array_map(fn($q) => ['q' => $q['q'], 'options' => $q['options']], $e['questions']);
+        return $e;
+    }, read_table('exams'));
+}
+
 /* ---------- 5) البيانات التي يستلمها كل مستخدم ----------
-   لا نرسل كلمات المرور أبدًا، ولا نرسل بيانات مستخدمين آخرين إلا للمدير. */
+   لا نرسل كلمات المرور أبدًا، ولا نرسل بيانات مستخدمين آخرين إلا للمدير،
+   ولا نرسل الإجابات الصحيحة إلا للمدير. */
 function snapshot(?array $me): array
 {
     $common = [
@@ -363,7 +370,7 @@ function snapshot(?array $me): array
         return [
             'users' => array_merge([$me], $parents),
             'parentChildren' => $links,
-            'exams' => read_table('exams'),
+            'exams' => exams_without_answers(),
             'examResults' => read_table('examResults', 'student_id = ?', [$id]),
             'courseProgress' => read_table('courseProgress', 'student_id = ?', [$id]),
             'tasks' => read_table('tasks', 'student_id = ?', [$id]),
@@ -378,7 +385,7 @@ function snapshot(?array $me): array
     return [
         'users' => array_merge([$me], $kids ? read_table('users', "id IN ($in)") : []),
         'parentChildren' => $links,
-        'exams' => read_table('exams'),
+        'exams' => exams_without_answers(),
         'examResults' => read_table('examResults', "student_id IN ($in)"),
         'courseProgress' => read_table('courseProgress', "student_id IN ($in)"),
         'tasks' => read_table('tasks', "student_id IN ($in)"),

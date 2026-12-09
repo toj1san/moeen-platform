@@ -316,19 +316,14 @@ function examModal(id, u) {
         e.preventDefault();
         const d = formData(e.target);
         if (Object.keys(d).length < ex.questions.length) return toast('أجب عن جميع الأسئلة', 'error');
-        let correct = 0;
-        ex.questions.forEach((q, i) => {
-          const chosen = Number(d['q' + i]);
-          if (chosen === q.answer) correct++;
-          $(`[data-q="${i}"][data-o="${q.answer}"]`, m).classList.add('correct');
-          if (chosen !== q.answer) $(`[data-q="${i}"][data-o="${chosen}"]`, m).classList.add('wrong');
+        /* نرسل اختيارات الطالب فقط، والتصحيح وتنبيه ولي الأمر يتمان في Store.submitExam */
+        const answers = ex.questions.map((q, i) => Number(d['q' + i]));
+        const { score, correct, key } = Store.submitExam(ex.id, answers);
+        answers.forEach((chosen, i) => {
+          $(`[data-q="${i}"][data-o="${key[i]}"]`, m).classList.add('correct');
+          if (chosen !== key[i]) $(`[data-q="${i}"][data-o="${chosen}"]`, m).classList.add('wrong');
         });
         $$('input', m).forEach((i) => (i.disabled = true));
-        const score = Math.round((correct / ex.questions.length) * 100);
-        Store.insert('examResults', { studentId: u.id, examId: ex.id, score, date: today() });
-        /* تنبيه ولي الأمر بالنتيجة */
-        Store.where('parentChildren', (l) => l.studentId === u.id).forEach((l) =>
-          Store.notify(l.parentId, 'نتيجة اختبار', `${u.name} حصل على ${score}% في اختبار ${ex.title}.`, 'exam'));
         $('#submitExam', m).remove();
         $('#examResult', m).innerHTML = `<div class="card row" style="background:var(--${scoreTone(score)}-bg);border:0">
           <span class="pill-icon tone-${scoreTone(score)}">${icon(score >= 60 ? 'trophy' : 'refresh')}</span>
