@@ -11,10 +11,12 @@
   <link rel="icon" href="assets/img/logo.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Reem+Kufi:wght@500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="assets/css/style.css">
 </head>
 <body data-base="">
+
+  <a class="skip-link" href="#login">تخطَّ إلى تسجيل الدخول</a>
 
   <!-- ============ الشريط العلوي ============ -->
   <header class="site-header">
@@ -25,9 +27,9 @@
       </a>
       <nav class="site-nav" aria-label="أقسام الصفحة">
         <a href="#about">عن المنصة</a>
-        <a href="#features">المزايا والخدمات</a>
-        <a href="#roles">لمن المنصة؟</a>
-        <a href="#quotes">عبارات تحفيزية</a>
+        <a href="#features">الخدمات</a>
+        <a href="#roles">الفئات المستفيدة</a>
+        <a href="#steps">آلية العمل</a>
       </nav>
       <div class="header-actions" style="margin-inline-start:auto">
         <span id="themeSlot"></span>
@@ -38,21 +40,24 @@
 
   <main id="top">
     <!-- ============ الواجهة + تسجيل الدخول ============ -->
+    <div class="hero-band">
     <section class="container hero">
       <div>
-        <h1>دراستك <span class="hl">مرتّبة</span>،<br>ونجاحك أقرب.</h1>
-        <p class="lead">مُعين يجمع موادك واختباراتك وشروحاتك ومهامك في دفتر واحد، ويطمئن ولي أمرك على مستواك أولًا بأول.</p>
+        <p class="eyebrow">المرحلة المتوسطة • المناهج الدراسية المعتمدة</p>
+        <h1>منصة تعليمية لمتابعة التحصيل الدراسي لطلاب المرحلة المتوسطة</h1>
+        <p class="lead">تجمع منصة مُعين المقررات الدراسية والدروس المرئية والاختبارات والمهام والواجبات في مكان واحد، وتتيح لولي الأمر متابعة مستوى أبنائه ونتائجهم أولًا بأول.</p>
         <div class="hero-actions">
-          <a href="#login" class="btn btn-primary btn-lg" data-goto-login>ابدأ الآن مجانًا</a>
-          <a href="#features" class="btn btn-ghost btn-lg">كيف يعمل؟</a>
+          <a href="#login" class="btn btn-primary btn-lg" data-goto-login data-open-register>إنشاء حساب</a>
+          <a href="#about" class="btn btn-ghost btn-lg">التعريف بالمنصة</a>
         </div>
-        <p class="hero-grades">للمرحلة المتوسطة:
-          <span class="badge badge-pink">الأول</span><span class="badge badge-blue">الثاني</span><span class="badge badge-green">الثالث</span>
+        <ul class="hero-points" aria-label="أبرز ما تقدمه المنصة">
+          <li><span data-ic="layers"></span>محتوى مرتب حسب الفصل الدراسي والمقرر والوحدة</li>
+          <li><span data-ic="clipboard"></span>اختبارات تُصحَّح آليًا بعد كل درس</li>
+          <li><span data-ic="chart"></span>تقارير مستوى لولي الأمر في كل مقرر</li>
+        </ul>
+        <p class="hero-grades">الصفوف المتاحة:
+          <span class="badge">الأول المتوسط</span><span class="badge">الثاني المتوسط</span><span class="badge">الثالث المتوسط</span>
         </p>
-        <div class="hero-art">
-          <img src="assets/img/hero-kids.svg" alt="طالب وطالبة يحملان كتبهما" width="480" height="420">
-          <figure class="note pink" style="margin:0" aria-hidden="true">كل مهمة صغيرة تقرّبك من النجاح</figure>
-        </div>
       </div>
 
       <!-- بطاقة الدخول -->
@@ -61,7 +66,7 @@
           <span class="pill-icon" id="authIcon"></span>
           <div>
             <h2 id="authTitle">تسجيل الدخول</h2>
-            <span class="muted small" id="authSub">أهلًا بعودتك! أدخل بياناتك للمتابعة</span>
+            <span class="muted small" id="authSub">أدخل بيانات حسابك للدخول إلى المنصة</span>
           </div>
         </div>
 
@@ -81,9 +86,9 @@
             <div class="input-icon" data-icon="lock"><input class="input" id="loginPass" name="password" type="password" placeholder="••••••" autocomplete="current-password" dir="ltr" required></div>
           </div>
           <button class="btn btn-primary btn-block btn-lg" type="submit">دخول</button>
-          <div class="divider">أو جرّب حسابًا تجريبيًا</div>
+          <div class="divider">أو الدخول بحساب تجريبي</div>
           <div class="demo-accounts" id="demoAccounts"></div>
-          <a href="#about" class="btn btn-ghost btn-block" style="margin-top:12px" id="visitorBtn">تصفّح المنصة كزائر</a>
+          <a href="#about" class="btn btn-ghost btn-block" style="margin-top:12px" id="visitorBtn">تصفح المنصة زائرًا</a>
         </form>
 
         <!-- نموذج التسجيل -->
@@ -118,77 +123,87 @@
             <input class="input" id="regPass" name="password" type="password" required minlength="6" placeholder="6 أحرف على الأقل" autocomplete="new-password" dir="ltr">
           </div>
           <button class="btn btn-primary btn-block btn-lg" type="submit">إنشاء الحساب</button>
-          <p class="small muted" style="margin:10px 0 0;text-align:center">يُفعَّل الحساب بعد موافقة مدير النظام.</p>
+          <p class="small muted" style="margin:10px 0 0;text-align:center">يُفعَّل الحساب بعد اعتماده من مدير النظام.</p>
         </form>
       </div>
     </section>
+    </div>
 
     <!-- ============ نبذة عن المنصة ============ -->
     <section class="section section-tint" id="about">
       <div class="container about">
-        <img src="assets/img/study.svg" alt="" width="480" height="360" style="width:min(460px,100%);margin-inline:auto">
         <div>
-          <h2>مُعين… مساعدك الدراسي <span class="hl hl-mint">كل يوم</span></h2>
-          <p class="big">منصة تعليمية لطلاب وطالبات المرحلة المتوسطة، من الصف الأول حتى الثالث. تجمع المواد والاختبارات والدورات والشروحات والمهام في مكان واحد، وتتيح لولي الأمر متابعة مستوى أبنائه وتلقّي التنبيهات أولًا بأول.</p>
+          <h2 class="section-heading">عن المنصة</h2>
+          <p class="big">منصة مُعين منصة تعليمية لطلاب وطالبات المرحلة المتوسطة من الصف الأول حتى الثالث. تعرض المحتوى وفق تنظيم المنهج الدراسي، وتربط كل درس بشرح مرئي واختبار قصير، وتتيح لولي الأمر الاطلاع على النتائج وتلقي التنبيهات.</p>
           <div class="facts" id="aboutStats"></div>
         </div>
+        <figure class="structure" aria-labelledby="structureCap">
+          <figcaption id="structureCap">تنظيم المحتوى في المنصة</figcaption>
+          <ol>
+            <li><span data-ic="cap"></span><div><b>الصف الدراسي</b><small>الأول، الثاني، الثالث المتوسط</small></div></li>
+            <li><span data-ic="calendar"></span><div><b>الفصل الدراسي</b><small>فصول العام الدراسي</small></div></li>
+            <li><span data-ic="book"></span><div><b>المقرر</b><small>لغتي، الرياضيات، العلوم وغيرها</small></div></li>
+            <li><span data-ic="layers"></span><div><b>الوحدة</b><small>وحدات المقرر بحسب الكتاب المدرسي</small></div></li>
+            <li><span data-ic="play"></span><div><b>الدرس</b><small>شرح مرئي يعقبه اختبار قصير</small></div></li>
+          </ol>
+        </figure>
       </div>
     </section>
 
-    <!-- ============ المزايا والخدمات ============ -->
+    <!-- ============ الخدمات ============ -->
     <section class="section" id="features">
       <div class="container showcase">
         <div>
           <div class="section-head" style="margin-bottom:18px">
-            <h2>كل ما يحتاجه الطالب، <span class="hl">في دفتر واحد</span></h2>
-            <p>خدمات مصممة لتسهيل المذاكرة على الطالب، والمتابعة على ولي الأمر.</p>
+            <h2 class="section-heading">خدمات المنصة</h2>
+            <p>خدمات تيسّر على الطالب تنظيم دراسته، وعلى ولي الأمر متابعة المستوى.</p>
           </div>
           <div class="feature-list" id="featureList"></div>
         </div>
         <div class="peek" aria-label="معاينة من لوحة الطالب">
           <div class="peek-head">
             <img src="assets/img/avatar-boy.svg" alt="" width="44" height="44" style="border-radius:50%">
-            <div><b>جدول اليوم</b><div class="xs muted">علي • الثاني المتوسط</div></div>
+            <div><b>المهام والواجبات</b><div class="xs muted">علي أحمد • الثاني المتوسط</div></div>
             <span class="badge badge-green" style="margin-inline-start:auto">1 من 3 منجزة</span>
           </div>
           <div class="stack" style="gap:8px" id="peekTasks"></div>
           <div style="margin-top:18px">
-            <div class="row-between small"><span>متوسط الاختبارات</span><b class="num">81%</b></div>
+            <div class="row-between small"><span>متوسط درجات الاختبارات</span><b class="num">81%</b></div>
             <div class="progress green" style="margin-top:6px"><span style="width:81%"></span></div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- ============ لمن المنصة ============ -->
+    <!-- ============ الفئات المستفيدة ============ -->
     <section class="section section-tint" id="roles">
       <div class="container">
         <div class="section-head">
-          <h2>حساب لكل فرد في العائلة</h2>
-          <p>الطالب يذاكر وينظّم، وولي الأمر يتابع ويطمئن. وكل حساب يراجعه مدير النظام.</p>
+          <h2 class="section-heading">الفئات المستفيدة</h2>
+          <p>لكل فئة حساب بصلاحيات محددة، وتخضع جميع الحسابات لمراجعة مدير النظام.</p>
         </div>
         <div class="roles">
-          <div class="role student">
-            <img src="assets/img/avatar-boy.svg" alt="" width="96" height="96">
+          <div class="role">
+            <span class="role-icon" data-ic="cap"></span>
             <div>
               <h3>الطالب والطالبة</h3>
               <ul>
-                <li><svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7"/></svg>حسابي الدراسي وموادي حسب الصف</li>
-                <li><svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7"/></svg>حل الاختبارات ومعرفة النتيجة فورًا</li>
-                <li><svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7"/></svg>مشاهدة الدورات والشروحات</li>
-                <li><svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7"/></svg>تنظيم المهام والواجبات وإنهاؤها</li>
+                <li><span data-ic="check" data-ic-cls="icon-sm"></span>الحساب الدراسي والمقررات بحسب الصف</li>
+                <li><span data-ic="check" data-ic-cls="icon-sm"></span>مشاهدة الدروس المرئية والشروحات</li>
+                <li><span data-ic="check" data-ic-cls="icon-sm"></span>أداء الاختبارات ومعرفة النتيجة فور التسليم</li>
+                <li><span data-ic="check" data-ic-cls="icon-sm"></span>تنظيم المهام والواجبات وإنجازها</li>
               </ul>
             </div>
           </div>
-          <div class="role parent">
-            <img src="assets/img/avatar-mother.svg" alt="" width="96" height="96">
+          <div class="role">
+            <span class="role-icon" data-ic="users"></span>
             <div>
               <h3>ولي الأمر وولية الأمر</h3>
               <ul>
-                <li><svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7"/></svg>إضافة الأبناء وربط حساباتهم</li>
-                <li><svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7"/></svg>متابعة مستوى كل طالب في كل مادة</li>
-                <li><svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7"/></svg>الاطلاع على الاختبارات والشروحات</li>
-                <li><svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7"/></svg>تنبيهات فورية بالنتائج والمهام</li>
+                <li><span data-ic="check" data-ic-cls="icon-sm"></span>إضافة حسابات الأبناء وربطها</li>
+                <li><span data-ic="check" data-ic-cls="icon-sm"></span>متابعة مستوى الابن في كل مقرر</li>
+                <li><span data-ic="check" data-ic-cls="icon-sm"></span>الاطلاع على الاختبارات والدروس</li>
+                <li><span data-ic="check" data-ic-cls="icon-sm"></span>تنبيهات بالنتائج والواجبات المتأخرة</li>
               </ul>
             </div>
           </div>
@@ -196,14 +211,19 @@
       </div>
     </section>
 
-    <!-- ============ عبارات تحفيزية ============ -->
-    <section class="section" id="quotes">
+    <!-- ============ آلية العمل ============ -->
+    <section class="section" id="steps">
       <div class="container">
         <div class="section-head">
-          <h2>جرعة <span class="hl hl-pink">حماس</span> لكل يوم</h2>
-          <p>عبارات قصيرة نلصقها على دفترك، لتتذكر لماذا بدأت.</p>
+          <h2 class="section-heading">آلية العمل</h2>
+          <p>خطوات الاستفادة من المنصة منذ التسجيل حتى متابعة النتائج.</p>
         </div>
-        <div class="notes-wall" id="notesWall"></div>
+        <ol class="steps">
+          <li><b>إنشاء الحساب</b><p>يسجّل الطالب أو ولي الأمر بياناته، ويحدد الطالب صفه الدراسي.</p></li>
+          <li><b>اعتماد الحساب</b><p>يراجع مدير النظام طلب التسجيل ويعتمده، فيصبح الحساب فعّالًا.</p></li>
+          <li><b>الدراسة والاختبار</b><p>يشاهد الطالب الدرس، ثم يؤدي اختبار الفهم وتُحتسب درجته آليًا.</p></li>
+          <li><b>المتابعة</b><p>يطّلع ولي الأمر على النتائج والتقارير ويتلقى التنبيهات.</p></li>
+        </ol>
       </div>
     </section>
   </main>
@@ -214,7 +234,7 @@
         <img src="assets/img/logo.svg" alt="" width="40" height="40">
         <div style="line-height:1.5"><b>منصة مُعين – مساعد الطالب</b><br><span class="small muted">مشروع تخرج • منصة تعليمية للمرحلة المتوسطة</span></div>
       </div>
-      <span class="small muted">نسخة تصميم تجريبية • البيانات محفوظة في متصفحك فقط</span>
+      <span class="small muted">نسخة تجريبية لأغراض العرض الأكاديمي</span>
     </div>
   </footer>
 

@@ -19,7 +19,7 @@ function bindChildPicker(el) {
   $$('[data-child]', el).forEach((b) => (b.onclick = () => { localStorage.setItem(CHILD_KEY, b.dataset.child); App.render(); }));
 }
 function noChildren() {
-  return `<section class="card">${emptyState('لم تضف أي طفل بعد. أضف طفلك لتبدأ متابعته.', 'userPlus')}
+  return `<section class="card">${emptyState('لا يوجد أبناء مرتبطون بالحساب. أضف حساب الابن لبدء المتابعة.', 'userPlus')}
     <div style="text-align:center"><a class="btn btn-primary" href="children.html">${icon('plus')} إضافة طفل</a></div></section>`;
 }
 
@@ -48,10 +48,10 @@ const Pages = {
 
     el.innerHTML = `
       ${welcomeBanner(
-        `مرحبًا يا <span class="hl hl-mint">${esc(u.name)}</span>`,
+        `مرحبًا، ${esc(u.name)}`,
         kids.length
-          ? `تتابع ${kids.length === 1 ? 'طفلًا واحدًا' : kids.length === 2 ? 'طفلين' : kids.length + ' أبناء'}. ${late ? `<b>${late}</b> ${late === 1 ? 'مهمة متأخرة تحتاج' : 'مهام متأخرة تحتاج'} انتباهك.` : 'كل المهام في موعدها.'}`
-          : 'أضف طفلك لتبدأ متابعة مستواه ونتائجه.',
+          ? `${roleLabel(u)} • عدد الأبناء المرتبطين: <b>${kids.length}</b>. ${late ? `يوجد <b>${late}</b> ${late === 1 ? 'واجب متأخر يستدعي' : 'واجبات متأخرة تستدعي'} المتابعة.` : 'جميع المهام والواجبات في مواعيدها.'}`
+          : 'أضف حساب ابنك أو ابنتك لبدء متابعة المستوى الدراسي والنتائج.',
         artImg('hero-kids.svg'),
         `<a class="btn btn-primary" href="progress.html">${icon('chart', 'icon-sm')} متابعة المستوى</a><a class="btn btn-ghost" href="children.html">${icon('userPlus', 'icon-sm')} إضافة طفل</a>`
       )}
@@ -80,12 +80,12 @@ const Pages = {
       <div class="grid grid-2">
         <section class="card">
           <div class="card-head"><h3>${icon('link')} ربط حساب طفل موجود</h3></div>
-          <p class="muted small">إذا كان لطفلك حساب في المنصة، اكتب بريده الإلكتروني لربطه بحسابك.</p>
+          <p class="muted small">إذا كان للابن حساب مسجل في المنصة، فأدخل بريده الإلكتروني لربطه بحسابك.</p>
           <form id="linkForm">
             <div class="field"><label>بريد الطفل الإلكتروني</label><input class="input" name="email" type="email" placeholder="child@moeen.sa" required></div>
             <button class="btn btn-primary">${icon('link', 'icon-sm')} ربط الحساب</button>
           </form>
-          <p class="small muted" style="margin:12px 0 0">للتجربة: جرّب ربط <b>noura@moeen.sa</b></p>
+          <p class="small muted" style="margin:12px 0 0">للتجربة: يمكن ربط الحساب <b>noura@moeen.sa</b></p>
         </section>
         <section class="card">
           <div class="card-head"><h3>${icon('userPlus')} إنشاء حساب للطفل</h3></div>
@@ -157,8 +157,8 @@ const Pages = {
       <div class="grid grid-4">
         <div class="card stat"><span class="pill-icon tone-${scoreTone(avg) || 'blue'}">${icon('trophy')}</span><div><div class="value">${avg === null ? '—' : avg + '%'}</div><div class="label">${levelLabel(avg)}</div></div></div>
         ${statCard('clipboard', 'tone-blue', results.length, 'اختبار منجز')}
-        ${statCard('checkCircle', 'tone-green', `${t.done} من ${t.total}`, 'مهام منجزة')}
-        ${statCard('alert', 'tone-red', t.late, 'مهام متأخرة')}
+        ${statCard('checkCircle', 'tone-green', `${t.done} من ${t.total}`, 'مهام وواجبات منجزة')}
+        ${statCard('alert', 'tone-red', t.late, 'واجبات متأخرة')}
       </div>
       <div class="grid grid-2">
         <section class="card">
@@ -169,12 +169,12 @@ const Pages = {
               <div class="progress ${scoreTone(s.avg)}"><span style="width:${s.avg || 0}%"></span></div></div>`).join('')}</div>
         </section>
         <section class="card">
-          <div class="card-head"><h3>${icon('play')} التقدم في الدورات والشروحات</h3></div>
+          <div class="card-head"><h3>${icon('play')} التقدم في الوحدات الدراسية</h3></div>
           <div class="stack" style="gap:12px">${courses.map((c) => {
             const p = Store.progressOf(child.id, c.id);
-            const pct = Math.round(((p ? p.done.length : 0) / c.lessons.length) * 100);
+            const pct = Store.unitPct(c, p);
             return `<div><div class="row-between small"><span><b>${esc(c.title)}</b> <span class="muted">• ${subjectName(c.subjectId)}</span></span><b>${pct}%</b></div><div class="progress ${pct === 100 ? 'green' : ''}"><span style="width:${pct}%"></span></div></div>`;
-          }).join('') || emptyState('لا توجد دورات لهذا الصف', 'play')}</div>
+          }).join('') || emptyState('لا توجد وحدات لهذا الصف', 'play')}</div>
         </section>
       </div>
       <section class="card">
@@ -186,11 +186,12 @@ const Pages = {
     bindChildPicker(el);
   },
 
-  /* ---------------- الاختبارات والشروحات (للاطلاع) ---------------- */
+  /* ---------------- الاختبارات والوحدات (للاطلاع) ---------------- */
   content(el, u) {
     const child = selectedChild(u);
     if (!child) { el.innerHTML = noChildren(); return; }
-    const exams = Store.where('exams', (x) => x.grade === child.grade);
+    /* اختبارات الوحدات فقط؛ نتائج اختبارات الدروس القصيرة تظهر في صفحة متابعة المستوى */
+    const exams = Store.where('exams', (x) => x.grade === child.grade && !Store.isQuiz(x));
     const courses = Store.where('courses', (c) => c.grade === child.grade);
     el.innerHTML = `
       <div class="section-title"><h2>محتوى ${gradeName(child.grade)} <span class="muted small">(${esc(child.name)})</span></h2>${childPicker(u, child)}</div>
@@ -204,12 +205,12 @@ const Pages = {
           }).join('') || emptyState('لا توجد اختبارات', 'clipboard')}</div>
         </section>
         <section class="card">
-          <div class="card-head"><h3>${icon('play')} الدورات والشروحات</h3><span class="badge">${courses.length}</span></div>
+          <div class="card-head"><h3>${icon('play')} الوحدات الدراسية</h3><span class="badge">${courses.length}</span></div>
           <div class="stack" style="gap:10px">${courses.map((c) => {
             const p = Store.progressOf(child.id, c.id);
-            const pct = Math.round(((p ? p.done.length : 0) / c.lessons.length) * 100);
-            return `<div class="row">${subjectIcon(c.subjectId)}<div style="flex:1"><b>${esc(c.title)}</b><div class="small muted">${c.type === 'course' ? 'دورة' : 'شرح'} • ${c.lessons.length} دروس • ${c.minutes} دقيقة</div></div><span class="badge ${pct === 100 ? 'badge-green' : ''}">${pct}%</span></div>`;
-          }).join('') || emptyState('لا توجد شروحات', 'play')}</div>
+            const pct = Store.unitPct(c, p);
+            return `<div class="row">${subjectIcon(c.subjectId)}<div style="flex:1"><b>${esc(c.title)}</b><div class="small muted">${subjectName(c.subjectId)} • ${arCount(c.lessons.length, LESSONS_W)} • ${c.minutes} دقيقة${c.source ? ` • ${esc(c.source)}` : ''}</div></div><span class="badge ${pct === 100 ? 'badge-green' : ''}">${pct}%</span></div>`;
+          }).join('') || emptyState('لا توجد وحدات', 'play')}</div>
         </section>
       </div>`;
     bindChildPicker(el);
@@ -285,9 +286,9 @@ function reportCard(k) {
     </div>
     <div class="stack" style="gap:12px">
       <div><div class="row-between small"><span>المستوى العام</span><span class="badge badge-${scoreTone(avg) || 'blue'}">${levelLabel(avg)}</span></div></div>
-      <div><div class="row-between small"><span>المهام المنجزة</span><b class="num">${t.done} من ${t.total}</b></div><div class="progress green" style="margin-top:6px"><span style="width:${pct}%"></span></div></div>
+      <div><div class="row-between small"><span>المهام والواجبات المنجزة</span><b class="num">${t.done} من ${t.total}</b></div><div class="progress green" style="margin-top:6px"><span style="width:${pct}%"></span></div></div>
       <div class="row-between small"><span>آخر اختبار</span><span class="muted">${lastEx ? `${esc(lastEx.title)} • <b style="color:var(--text)"><bdi dir="ltr">${last.score}%</bdi></b>` : 'لم يختبر بعد'}</span></div>
-      ${t.late ? `<div class="row small" style="color:var(--red-fg)">${icon('alert', 'icon-sm')} ${t.late} ${t.late === 1 ? 'مهمة متأخرة' : 'مهام متأخرة'}</div>` : ''}
+      ${t.late ? `<div class="row small" style="color:var(--red-fg)">${icon('alert', 'icon-sm')} ${t.late} ${t.late === 1 ? 'واجب متأخر' : 'واجبات متأخرة'}</div>` : ''}
     </div>
     <a class="btn btn-soft btn-block" style="margin-top:16px" href="progress.html" onclick="localStorage.setItem('${CHILD_KEY}', ${k.id})">التقرير الكامل</a>
   </article>`;

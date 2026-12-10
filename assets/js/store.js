@@ -17,7 +17,8 @@
       وتبدأ من البيانات التجريبية في data.js.
    ========================================================== */
 
-const DB_KEY = 'moeen_db_v1';
+/* رقم الإصدار يتغير عند تغيير البيانات التجريبية (v2: الوحدات والدروس المرئية) */
+const DB_KEY = 'moeen_db_v2';
 const SESSION_KEY = 'moeen_session_v1';
 const SERVER = window.MOEEN_SERVER || null;
 
@@ -166,7 +167,7 @@ const Store = {
     const score = Math.round((correct / key.length) * 100);
     this.insert('examResults', { studentId: u.id, examId: ex.id, score, date: today() });
     this.where('parentChildren', (l) => l.studentId === u.id).forEach((l) =>
-      this.notify(l.parentId, 'نتيجة اختبار', `${u.name} حصل على ${score}% في اختبار ${ex.title}.`, 'exam'));
+      this.notify(l.parentId, 'نتيجة اختبار', `${u.name} حصل على ${score}% في «${ex.title}».`, 'exam'));
     return { score, correct, total: key.length, key };
   },
 
@@ -237,6 +238,28 @@ const Store = {
     const rs = this.resultsOf(studentId);
     if (!rs.length) return null;
     return Math.round(rs.reduce((s, r) => s + r.score, 0) / rs.length);
+  },
+
+  /* دروس الوحدة بصيغة موحّدة: { title, videoId, minutes, examId } */
+  lessonsOf(course) {
+    return (course?.lessons || []).map((l) => {
+      const x = typeof l === 'string' ? { title: l } : { ...l };
+      if (x.examId && !this.find('exams', x.examId)) x.examId = null;   // اختبار حُذف
+      return x;
+    });
+  },
+
+  /* نسبة إنجاز الوحدة: نعدّ فقط أرقام الدروس الموجودة فعلًا (لا تتجاوز 100%) */
+  unitPct(course, progress) {
+    const n = this.lessonsOf(course).length;
+    if (!n) return 0;
+    const done = new Set((progress?.done || []).filter((i) => Number.isInteger(i) && i >= 0 && i < n));
+    return Math.round((done.size / n) * 100);
+  },
+
+  /* اختبار قصير بعد درس (kind: 'quiz') أم اختبار وحدة */
+  isQuiz(exam) {
+    return exam?.kind === 'quiz';
   },
 
   progressOf(studentId, courseId) {

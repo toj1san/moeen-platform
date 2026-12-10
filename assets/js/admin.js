@@ -29,10 +29,10 @@ const Pages = {
     const activeSubs = Store.where('subscriptions', (s) => s.status === 'active');
     el.innerHTML = `
       ${welcomeBanner(
-        'لوحة <span class="hl">الإدارة</span>',
-        pending.length ? `لديك <b>${pending.length}</b> ${pending.length === 1 ? 'طلب تسجيل ينتظر' : 'طلبات تسجيل تنتظر'} موافقتك.` : 'لا توجد طلبات معلّقة. كل الحسابات مراجَعة.',
+        'لوحة الإدارة',
+        pending.length ? `لديك <b>${pending.length}</b> ${pending.length === 1 ? 'طلب تسجيل ينتظر' : 'طلبات تسجيل تنتظر'} موافقتك.` : 'لا توجد طلبات تسجيل معلّقة، وجميع الحسابات معتمدة.',
         artImg('study.svg'),
-        `<a class="btn btn-primary" href="users.html">${icon('userCheck', 'icon-sm')} مراجعة الطلبات</a><a class="btn btn-ghost" href="subjects.html">${icon('plus', 'icon-sm')} إضافة مادة</a>`
+        `<a class="btn btn-primary" href="users.html">${icon('userCheck', 'icon-sm')} مراجعة طلبات التسجيل</a><a class="btn btn-ghost" href="subjects.html">${icon('plus', 'icon-sm')} إضافة مادة</a>`
       )}
       <div class="grid grid-4">
         ${statCard('users', '', users.filter((x) => x.role === 'student' && x.status === 'active').length, 'طالب وطالبة')}
@@ -40,12 +40,12 @@ const Pages = {
         ${statCard('userPlus', 'tone-amber', pending.length, 'بانتظار القبول')}
         ${statCard('crown', 'tone-green', activeSubs.length, 'اشتراك فعّال')}
       </div>
-      <div class="section-title"><h2>إجراءات سريعة</h2></div>
+      <div class="section-title"><h2>الإجراءات السريعة</h2></div>
       <div class="tiles">
         ${tile('subjects.html', 'book', '', 'إضافة مواد')}
         ${tile('exams.html', 'clipboard', 'tone-blue', 'إضافة اختبارات')}
-        ${tile('courses.html', 'play', 'tone-pink', 'إضافة شروحات')}
-        ${tile('users.html', 'userCheck', 'tone-green', 'قبول الحسابات')}
+        ${tile('courses.html', 'play', 'tone-pink', 'إضافة الوحدات والدروس')}
+        ${tile('users.html', 'userCheck', 'tone-green', 'اعتماد الحسابات')}
         ${tile('users.html', 'userX', 'tone-red', 'حذف حساب')}
         ${tile('requirements.html', 'list', 'tone-amber', 'تحديد المتطلبات')}
         ${tile('permissions.html', 'shield', '', 'الصلاحيات وتوزيعها')}
@@ -53,7 +53,7 @@ const Pages = {
       </div>
       <div class="grid grid-2">
         <section class="card">
-          <div class="card-head"><h3>${icon('userPlus')} طلبات بانتظار القبول</h3><a class="btn btn-sm btn-soft" href="users.html">إدارة المستخدمين</a></div>
+          <div class="card-head"><h3>${icon('userPlus')} طلبات التسجيل بانتظار الاعتماد</h3><a class="btn btn-sm btn-soft" href="users.html">إدارة المستخدمين</a></div>
           <div class="stack" style="gap:10px">${pending.map(pendingRow).join('') || emptyState('لا توجد طلبات جديدة', 'userCheck')}</div>
         </section>
         <section class="card">
@@ -109,18 +109,19 @@ const Pages = {
       <div class="section-title">
         <h2>الاختبارات</h2>
         <div class="toolbar">
-          <select class="select" id="fGrade"><option value="">كل الصفوف</option>${gradeOptions()}</select>
+          <select class="select" id="fGrade" aria-label="الصف"><option value="">كل الصفوف</option>${gradeOptions()}</select>
+          <select class="select" id="fKind" aria-label="نوع الاختبار"><option value="">كل الأنواع</option><option value="exam">اختبارات الوحدات</option><option value="quiz">اختبارات الدروس القصيرة</option></select>
           <button class="btn btn-primary" id="addExam">${icon('plus')} إضافة اختبار</button>
         </div>
       </div>
       <div id="examTable"></div>`;
     const draw = () => {
-      const g = Number($('#fGrade').value);
-      const list = Store.where('exams', (x) => !g || x.grade === g);
+      const g = Number($('#fGrade').value), k = $('#fKind').value;
+      const list = Store.where('exams', (x) => (!g || x.grade === g) && (!k || (x.kind || 'exam') === k));
       $('#examTable').innerHTML = list.length ? `<div class="table-wrap"><table class="table">
-        <thead><tr><th>الاختبار</th><th>المادة</th><th>الصف</th><th>الأسئلة</th><th>المدة</th><th>عدد المختبرين</th><th></th></tr></thead>
+        <thead><tr><th>الاختبار</th><th>النوع</th><th>المادة</th><th>الصف</th><th>الأسئلة</th><th>المدة</th><th>عدد المختبرين</th><th></th></tr></thead>
         <tbody>${list.map((x) => `<tr>
-          <td><b>${esc(x.title)}</b></td><td>${subjectName(x.subjectId)}</td><td>${gradeName(x.grade)}</td>
+          <td><b>${esc(x.title)}</b></td><td><span class="badge">${Store.isQuiz(x) ? 'اختبار درس' : 'اختبار وحدة'}</span></td><td>${subjectName(x.subjectId)}</td><td>${gradeName(x.grade)}</td>
           <td>${x.questions.length}</td><td>${x.minutes} د</td>
           <td>${new Set(Store.where('examResults', (r) => r.examId === x.id).map((r) => r.studentId)).size}</td>
           <td><div class="actions"><button class="btn btn-sm btn-soft" data-edit="${x.id}">${icon('edit', 'icon-sm')}</button><button class="btn btn-sm btn-danger" data-del="${x.id}" aria-label="حذف">${icon('trash', 'icon-sm')}</button></div></td>
@@ -128,30 +129,53 @@ const Pages = {
       $$('[data-edit]', el).forEach((b) => (b.onclick = () => examForm(Store.find('exams', b.dataset.edit))));
       bindDelete(el, 'data-del', 'exams', 'هل تريد حذف هذا الاختبار ونتائجه؟', (id) => {
         Store.db.examResults = Store.all('examResults').filter((r) => r.examId !== id);
+        /* فك ارتباط الاختبار بالدروس والوحدات (مثل ON DELETE SET NULL في MySQL) */
+        Store.all('courses').forEach((c) => {
+          if (c.examId === id) c.examId = null;
+          (c.lessons || []).forEach((l) => { if (l && typeof l === 'object' && l.examId === id) l.examId = null; });
+        });
       });
     };
     $('#fGrade').onchange = draw;
+    $('#fKind').onchange = draw;
     $('#addExam').onclick = () => examForm();
     draw();
   },
 
-  /* ---------------- إدارة الشروحات والدورات ---------------- */
+  /* ---------------- إدارة الوحدات والشروحات ---------------- */
   courses(el) {
-    const list = Store.all('courses');
     el.innerHTML = `
-      <div class="section-title"><h2>الشروحات والدورات (${list.length})</h2><button class="btn btn-primary" id="addCourse">${icon('plus')} إضافة شرح أو دورة</button></div>
-      <div class="grid grid-3">${list.map((c) => `
-        <article class="card subject-card">
-          <div class="top">${subjectIcon(c.subjectId)}<div style="flex:1"><h4>${esc(c.title)}</h4><span class="small muted">${subjectName(c.subjectId)} • ${gradeName(c.grade)}</span></div>
-            <span class="badge ${c.type === 'course' ? 'badge-pink' : 'badge-blue'}">${c.type === 'course' ? 'دورة' : 'شرح'}</span></div>
-          <div class="meta"><span>${icon('layers', 'icon-sm')} ${c.lessons.length} دروس</span><span>${icon('clock', 'icon-sm')} ${c.minutes} دقيقة</span></div>
-          <div class="row"><button class="btn btn-sm btn-soft" style="flex:1" data-edit="${c.id}">${icon('edit', 'icon-sm')} تعديل</button><button class="btn btn-sm btn-danger" data-del="${c.id}">${icon('trash', 'icon-sm')} حذف</button></div>
-        </article>`).join('') || emptyState('لا توجد شروحات بعد', 'play')}</div>`;
+      <div class="section-title">
+        <h2>الوحدات والدروس</h2>
+        <div class="toolbar">
+          <select class="select" id="fGrade" aria-label="الصف"><option value="">كل الصفوف</option>${gradeOptions()}</select>
+          <select class="select" id="fSubject" aria-label="المادة"><option value="">كل المواد</option>${subjectOptions()}</select>
+          <button class="btn btn-primary" id="addCourse">${icon('plus')} إضافة وحدة</button>
+        </div>
+      </div>
+      <p class="muted" style="margin-top:-6px">كل وحدة تضم دروسًا، ولكل درس رابط شرح من يوتيوب واختبار قصير اختياري بعده.</p>
+      <div class="grid grid-3" id="courseGrid"></div>`;
+    const draw = () => {
+      const g = Number($('#fGrade').value), sId = Number($('#fSubject').value);
+      const list = Store.where('courses', (c) => (!g || c.grade === g) && (!sId || c.subjectId === sId));
+      $('#courseGrid').innerHTML = list.map((c) => {
+        const ls = Store.lessonsOf(c);
+        return `<article class="card unit-card">
+          <div class="top">${subjectIcon(c.subjectId)}<div style="flex:1;min-width:0"><span class="small muted">${subjectName(c.subjectId)} • ${gradeName(c.grade)}</span><h4>${esc(c.title)}</h4></div></div>
+          <div class="meta"><span>${icon('layers', 'icon-sm')} ${arCount(ls.length, LESSONS_W)}</span><span>${icon('play', 'icon-sm')} ${arCount(ls.filter((l) => l.videoId).length, ['مقطع مرئي', 'مقطعان مرئيان', 'مقاطع مرئية', 'مقطعًا مرئيًا'])}</span><span>${icon('clipboard', 'icon-sm')} ${arCount(ls.filter((l) => l.examId).length, QUIZZES_W)}</span></div>
+          ${c.source ? `<p class="source-credit">المصدر: ${esc(c.source)}</p>` : '<p class="source-credit">لم يُحدَّد مصدر الشرح</p>'}
+          <div class="row"><button class="btn btn-sm btn-soft" style="flex:1" data-edit="${c.id}">${icon('edit', 'icon-sm')} تعديل</button><button class="btn btn-sm btn-danger" data-del="${c.id}" aria-label="حذف الوحدة">${icon('trash', 'icon-sm')} حذف</button></div>
+        </article>`;
+      }).join('') || emptyState('لا توجد وحدات مطابقة', 'play');
+      $$('[data-edit]', el).forEach((b) => (b.onclick = () => courseForm(Store.find('courses', b.dataset.edit))));
+      bindDelete(el, 'data-del', 'courses', 'هل تريد حذف هذه الوحدة ودروسها؟', (id) => {
+        Store.db.courseProgress = Store.all('courseProgress').filter((p) => p.courseId !== id);
+      });
+    };
+    $('#fGrade').onchange = draw;
+    $('#fSubject').onchange = draw;
     $('#addCourse').onclick = () => courseForm();
-    $$('[data-edit]', el).forEach((b) => (b.onclick = () => courseForm(Store.find('courses', b.dataset.edit))));
-    bindDelete(el, 'data-del', 'courses', 'هل تريد حذف هذا الشرح؟', (id) => {
-      Store.db.courseProgress = Store.all('courseProgress').filter((p) => p.courseId !== id);
-    });
+    draw();
   },
 
   /* ---------------- إدارة المستخدمين ---------------- */
@@ -304,7 +328,7 @@ function pendingRow(x) {
 function bindPending(el) {
   $$('[data-accept]', el).forEach((b) => (b.onclick = () => {
     const x = Store.update('users', b.dataset.accept, { status: 'active' });
-    Store.notify(x.id, 'تم قبول حسابك', 'مرحبًا بك في منصة مُعين! يمكنك الآن استخدام المنصة.', 'user');
+    Store.notify(x.id, 'تم اعتماد حسابك', 'مرحبًا بك في منصة مُعين، أصبح حسابك فعّالًا ويمكنك استخدام المنصة.', 'user');
     toast(`تم قبول حساب ${x.name}`);
     App.render();
   }));
@@ -344,8 +368,8 @@ function subjectForm(s) {
       f.onsubmit = (e) => {
         e.preventDefault();
         const grades = $$('[name="grades"]:checked', f).map((c) => Number(c.value));
-        if (!f.name.value.trim()) return toast('اكتب اسم المادة', 'error');
-        if (!grades.length) return toast('اختر صفًا واحدًا على الأقل', 'error');
+        if (!f.name.value.trim()) return toast('يُرجى كتابة اسم المادة', 'error');
+        if (!grades.length) return toast('يُرجى اختيار صف دراسي واحد على الأقل', 'error');
         const data = { name: f.name.value.trim(), desc: f.desc.value.trim(), grades, icon: f.icon.value, tone: f.tone.value };
         if (s) Store.update('subjects', s.id, data); else Store.insert('subjects', data);
         close(); toast(s ? 'تم حفظ المادة' : 'تمت إضافة المادة'); App.render();
@@ -354,30 +378,108 @@ function subjectForm(s) {
   });
 }
 
+/* استخراج معرّف فيديو يوتيوب (11 حرفًا) من الرابط، مثل:
+   https://www.youtube.com/watch?v=NJS8DZvUEFw أو https://youtu.be/NJS8DZvUEFw
+   (الخادم يتحقق مرة أخرى في api/lib.php بالدالة youtube_id) */
+function youtubeId(text) {
+  const t = String(text || '').trim();
+  if (/^[\w-]{11}$/.test(t)) return t;
+  const m = t.match(/(?:v=|youtu\.be\/|\/embed\/|\/shorts\/|\/live\/)([\w-]{11})/);
+  return m ? m[1] : '';
+}
+
+/* نموذج الوحدة: بياناتها + جدول الدروس (العنوان، رابط يوتيوب، المدة، الاختبار القصير) */
 function courseForm(c) {
+  let lessons = c ? Store.lessonsOf(c).map((l) => ({ ...l })) : [{ title: '', videoId: '', minutes: '' }];
+  const quizOptions = (grade, subjectId, selected) => `<option value="">بدون اختبار</option>` +
+    Store.where('exams', (x) => Store.isQuiz(x) && x.grade === grade && x.subjectId === subjectId)
+      .map((x) => `<option value="${x.id}" ${x.id === selected ? 'selected' : ''}>${esc(x.title)}</option>`).join('');
   openModal({
-    title: c ? 'تعديل شرح / دورة' : 'إضافة شرح أو دورة',
+    title: c ? 'تعديل وحدة' : 'إضافة وحدة دراسية',
+    wide: true,
     body: `<form id="courseForm">
-      <div class="field"><label>العنوان</label><input class="input" name="title" required value="${esc(c?.title || '')}"></div>
-      <div class="form-row">
-        <div class="field"><label>النوع</label><select class="select" name="type"><option value="lesson" ${c?.type === 'lesson' ? 'selected' : ''}>شرح</option><option value="course" ${c?.type === 'course' ? 'selected' : ''}>دورة</option></select></div>
-        <div class="field"><label>المدة (دقيقة)</label><input class="input" type="number" min="1" name="minutes" value="${c?.minutes || 15}"></div>
-      </div>
-      <div class="form-row">
-        <div class="field"><label>الصف</label><select class="select" name="grade">${gradeOptions(c?.grade || 1)}</select></div>
+      <div class="field"><label for="cTitle">عنوان الوحدة</label><input class="input" id="cTitle" name="title" required value="${esc(c?.title || '')}" placeholder="مثال: الفصل 1: الجبر والدوال"></div>
+      <div class="grid grid-3" style="gap:12px">
         <div class="field"><label>المادة</label><select class="select" name="subjectId">${subjectOptions(c?.subjectId)}</select></div>
+        <div class="field"><label>الصف</label><select class="select" name="grade">${gradeOptions(c?.grade || 1)}</select></div>
+        <div class="field"><label>الفصل الدراسي</label><select class="select" name="term">${[1, 2, 3].map((t) => `<option value="${t}" ${(c?.term || 1) === t ? 'selected' : ''}>${['', 'الأول', 'الثاني', 'الثالث'][t]}</option>`).join('')}</select></div>
       </div>
-      <div class="field"><label>الدروس (كل درس في سطر)</label><textarea class="textarea" name="lessons" required>${esc((c?.lessons || []).join('\n'))}</textarea></div></form>`,
-    footer: `<button class="btn btn-ghost" data-close>إلغاء</button><button class="btn btn-primary" form="courseForm">${c ? 'حفظ' : 'إضافة'}</button>`,
+      <div class="field"><label for="cSource">مصدر الشرح (اسم المعلم أو القناة)</label><input class="input" id="cSource" name="source" value="${esc(c?.source || '')}" placeholder="مثال: أ. أحمد الفديد — قناة «احمد الفديد / رياضيات»"></div>
+      <div class="row-between" style="margin:10px 0"><b>الدروس</b><button type="button" class="btn btn-sm btn-soft" id="addL">${icon('plus', 'icon-sm')} درس جديد</button></div>
+      <p class="small muted" style="margin-top:-4px">الصق رابط الفيديو من يوتيوب كما هو (مثل https://www.youtube.com/watch?v=...)، وستظهر صورته للتأكد.</p>
+      <div id="lList" class="stack" style="gap:10px"></div></form>`,
+    footer: `<button class="btn btn-ghost" data-close>إلغاء</button><button class="btn btn-primary" form="courseForm">${c ? 'حفظ' : 'إضافة الوحدة'}</button>`,
     onMount(m, close) {
-      $('#courseForm', m).onsubmit = (e) => {
+      const form = $('#courseForm', m);
+      const ctx = () => ({ grade: Number(form.grade.value), subjectId: Number(form.subjectId.value) });
+      const read = () => {
+        $$('[data-l]', m).forEach((box, i) => {
+          lessons[i].title = $('[data-lt]', box).value;
+          lessons[i].videoId = youtubeId($('[data-lv]', box).value) || $('[data-lv]', box).value.trim();
+          lessons[i].minutes = Number($('[data-lm]', box).value) || '';
+          lessons[i].examId = Number($('[data-lq]', box).value) || undefined;
+        });
+      };
+      const preview = (box) => {
+        const id = youtubeId($('[data-lv]', box).value);
+        const raw = $('[data-lv]', box).value.trim();
+        $('[data-lp]', box).innerHTML = id
+          ? `<img src="https://i.ytimg.com/vi/${id}/mqdefault.jpg" alt="صورة الفيديو" width="96" height="54" style="border-radius:6px;display:block">`
+          : raw ? '<span class="small" style="color:var(--red)">رابط غير صالح</span>' : '';
+      };
+      const draw = () => {
+        const { grade, subjectId } = ctx();
+        $('#lList', m).innerHTML = lessons.map((l, i) => `
+          <div class="card" data-l style="padding:12px">
+            <div class="row" style="gap:8px;margin-bottom:8px"><b>${i + 1}.</b>
+              <input class="input" data-lt maxlength="150" value="${esc(l.title || '')}" placeholder="عنوان الدرس" aria-label="عنوان الدرس ${i + 1}" required>
+              ${lessons.length > 1 ? `<button type="button" class="icon-btn" data-rml="${i}" aria-label="حذف الدرس">${icon('trash', 'icon-sm')}</button>` : ''}</div>
+            <div class="row" style="gap:8px;flex-wrap:wrap;align-items:center">
+              <input class="input" data-lv dir="ltr" style="flex:2;min-width:200px" value="${esc(l.videoId ? 'https://www.youtube.com/watch?v=' + l.videoId : '')}" placeholder="رابط يوتيوب" aria-label="رابط فيديو الدرس ${i + 1}">
+              <input class="input" data-lm type="number" min="1" style="width:90px" value="${l.minutes || ''}" placeholder="دقائق" aria-label="مدة الدرس ${i + 1} بالدقائق">
+              <select class="select" data-lq style="flex:1;min-width:180px" aria-label="اختبار الدرس ${i + 1}">${quizOptions(grade, subjectId, l.examId)}</select>
+              <span data-lp></span>
+            </div>
+          </div>`).join('');
+        $$('[data-l]', m).forEach((box) => { preview(box); $('[data-lv]', box).oninput = () => preview(box); });
+        $$('[data-rml]', m).forEach((b) => (b.onclick = () => { read(); lessons.splice(Number(b.dataset.rml), 1); draw(); }));
+      };
+      draw();
+      /* تغيير الصف أو المادة يُلغي ربط اختبارات الدروس (لأنها لصف ومادة محددين)، فنطلب التأكيد أولًا */
+      let prev = ctx();
+      form.grade.onchange = form.subjectId.onchange = async () => {
+        read();
+        if (lessons.some((l) => l.examId) && !(await confirmBox('تغيير الصف أو المادة سيُلغي ربط الاختبارات القصيرة بالدروس. هل تريد المتابعة؟', { okText: 'متابعة', danger: false }))) {
+          form.grade.value = prev.grade; form.subjectId.value = prev.subjectId;
+          return;
+        }
+        prev = ctx();
+        draw();
+      };
+      $('#addL', m).onclick = () => { read(); lessons.push({ title: '', videoId: '', minutes: '' }); draw(); };
+      form.onsubmit = (e) => {
         e.preventDefault();
-        const d = formData(e.target);
-        const lessons = d.lessons.split('\n').map((x) => x.trim()).filter(Boolean);
-        if (!lessons.length) return toast('أضف درسًا واحدًا على الأقل', 'error');
-        const data = { title: d.title.trim(), type: d.type, minutes: Number(d.minutes) || 1, grade: Number(d.grade), subjectId: Number(d.subjectId), lessons };
-        if (c) Store.update('courses', c.id, data); else Store.insert('courses', data);
-        close(); toast('تم الحفظ'); App.render();
+        read();
+        const d = formData(form);
+        const bad = lessons.findIndex((l) => l.videoId && !youtubeId(l.videoId));
+        if (bad >= 0) return toast(`رابط يوتيوب غير صالح في الدرس ${bad + 1}`, 'error');
+        const clean = lessons.filter((l) => l.title.trim()).map((l) => {
+          const o = { title: l.title.trim() };
+          if (l.videoId) o.videoId = youtubeId(l.videoId);
+          if (l.minutes) o.minutes = Number(l.minutes);
+          if (l.examId) o.examId = l.examId;
+          return o;
+        });
+        if (!clean.length) return toast('يُرجى إضافة درس واحد على الأقل', 'error');
+        const data = { title: d.title.trim(), type: 'course', term: Number(d.term) || 1, grade: Number(d.grade), subjectId: Number(d.subjectId),
+          source: d.source.trim() || null, minutes: clean.reduce((sum, l) => sum + (l.minutes || 0), 0) || 1, lessons: clean };
+        if (c) Store.update('courses', c.id, data);
+        else {
+          const nc = Store.insert('courses', data);
+          Store.where('users', (u) => u.role === 'student' && u.grade === nc.grade && u.status === 'active')
+            .forEach((u) => Store.notify(u.id, 'وحدة جديدة', `أُضيفت وحدة "${nc.title}" في ${subjectName(nc.subjectId)}.`, 'course'));
+        }
+        close(); toast('تم حفظ الوحدة'); App.render();
       };
     },
   });
@@ -392,6 +494,7 @@ function examForm(x) {
     body: `<form id="examForm">
       <div class="field"><label>عنوان الاختبار</label><input class="input" name="title" required value="${esc(x?.title || '')}"></div>
       <div class="grid grid-3" style="gap:12px">
+        <div class="field"><label>نوع الاختبار</label><select class="select" name="kind"><option value="exam">اختبار وحدة</option><option value="quiz" ${Store.isQuiz(x) ? 'selected' : ''}>اختبار قصير بعد درس</option></select></div>
         <div class="field"><label>الصف</label><select class="select" name="grade">${gradeOptions(x?.grade || 1)}</select></div>
         <div class="field"><label>المادة</label><select class="select" name="subjectId">${subjectOptions(x?.subjectId)}</select></div>
         <div class="field"><label>المدة (دقيقة)</label><input class="input" type="number" min="1" name="minutes" value="${x?.minutes || 10}"></div>
@@ -424,7 +527,7 @@ function examForm(x) {
         e.preventDefault();
         read();
         const d = formData(e.target);
-        const data = { title: d.title.trim(), grade: Number(d.grade), subjectId: Number(d.subjectId), minutes: Number(d.minutes) || 1, questions };
+        const data = { title: d.title.trim(), kind: d.kind === 'quiz' ? 'quiz' : 'exam', grade: Number(d.grade), subjectId: Number(d.subjectId), minutes: Number(d.minutes) || 1, questions };
         if (x) Store.update('exams', x.id, data);
         else {
           const ex = Store.insert('exams', data);

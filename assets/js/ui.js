@@ -10,6 +10,17 @@ function esc(str) {
   return String(str ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 }
 
+/* العدد مع المعدود بالعربية الصحيحة:
+   arCount(1, ['درس', 'درسان', 'دروس', 'درسًا']) => "درس واحد"، 2 => "درسان"، 5 => "5 دروس"، 12 => "12 درسًا" */
+function arCount(n, [one, two, few, many]) {
+  if (n === 1) return `${one} واحد`;
+  if (n === 2) return two;
+  if (n >= 3 && n <= 10) return `${n} ${few}`;
+  return `${n} ${many}`;
+}
+const LESSONS_W = ['درس', 'درسان', 'دروس', 'درسًا'];
+const QUIZZES_W = ['اختبار قصير', 'اختباران قصيران', 'اختبارات قصيرة', 'اختبارًا قصيرًا'];
+
 const $ = (sel, root = document) => root.querySelector(sel);
 const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
 
@@ -107,7 +118,12 @@ function openModal({ title, body, footer = '', wide = false, onMount }) {
     wrap.remove();
     document.removeEventListener('keydown', onKey);
   };
-  const onKey = (e) => e.key === 'Escape' && close();
+  /* Escape يغلق النافذة العليا فقط (عند فتح اختبار فوق نافذة الوحدة) */
+  const onKey = (e) => {
+    if (e.key !== 'Escape') return;
+    const all = document.querySelectorAll('.modal-backdrop');
+    if (all[all.length - 1] === wrap) close();
+  };
   wrap.addEventListener('click', (e) => {
     if (e.target === wrap || e.target.closest('[data-close]')) close();
   });

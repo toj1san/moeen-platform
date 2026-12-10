@@ -40,7 +40,7 @@ $result = insert_row('examResults', ['studentId' => $me['id'], 'examId' => $exam
 /* تنبيه كل ولي أمر مرتبط بالطالب */
 $st = db()->prepare('INSERT INTO notifications (user_id, title, body, type, is_read, created_at)
                      SELECT parent_id, ?, ?, "exam", 0, ? FROM parent_children WHERE student_id = ?');
-$st->execute(['نتيجة اختبار', "{$me['name']} حصل على {$score}% في اختبار {$exam['title']}.", today(), $me['id']]);
+$st->execute(['نتيجة اختبار', "{$me['name']} حصل على {$score}% في «{$exam['title']}».", today(), $me['id']]);
 
 json_out([
     'score' => $score,

@@ -11,15 +11,15 @@ const NAV = {
     { page: 'profile', file: 'profile.html', label: 'حسابي الدراسي', icon: 'user' },
     { page: 'subjects', file: 'subjects.html', label: 'المواد الدراسية', icon: 'book' },
     { page: 'exams', file: 'exams.html', label: 'الاختبارات', icon: 'clipboard' },
-    { page: 'courses', file: 'courses.html', label: 'الدورات والشروحات', icon: 'play' },
-    { page: 'tasks', file: 'tasks.html', label: 'مهامي', icon: 'checkCircle' },
+    { page: 'courses', file: 'courses.html', label: 'الوحدات والدروس', icon: 'play' },
+    { page: 'tasks', file: 'tasks.html', label: 'المهام والواجبات', icon: 'checkCircle' },
     { page: 'notifications', file: 'notifications.html', label: 'التنبيهات', icon: 'bell' },
   ],
   parent: [
     { page: 'home', file: 'index.html', label: 'الرئيسية', icon: 'home' },
     { page: 'children', file: 'children.html', label: 'أبنائي وإضافة طفل', icon: 'users' },
     { page: 'progress', file: 'progress.html', label: 'متابعة مستوى الطالب', icon: 'chart' },
-    { page: 'content', file: 'content.html', label: 'الاختبارات والشروحات', icon: 'clipboard' },
+    { page: 'content', file: 'content.html', label: 'الاختبارات والوحدات', icon: 'clipboard' },
     { page: 'subscription', file: 'subscription.html', label: 'الاشتراك', icon: 'crown' },
     { page: 'notifications', file: 'notifications.html', label: 'التنبيهات', icon: 'bell' },
   ],
@@ -27,7 +27,7 @@ const NAV = {
     { page: 'home', file: 'index.html', label: 'الرئيسية', icon: 'home' },
     { page: 'subjects', file: 'subjects.html', label: 'إدارة المواد', icon: 'book' },
     { page: 'exams', file: 'exams.html', label: 'إدارة الاختبارات', icon: 'clipboard' },
-    { page: 'courses', file: 'courses.html', label: 'إدارة الشروحات والدورات', icon: 'play' },
+    { page: 'courses', file: 'courses.html', label: 'إدارة الوحدات والدروس', icon: 'play' },
     { page: 'users', file: 'users.html', label: 'إدارة المستخدمين', icon: 'users' },
     { page: 'permissions', file: 'permissions.html', label: 'الصلاحيات وتوزيعها', icon: 'shield' },
     { page: 'requirements', file: 'requirements.html', label: 'تحديد المتطلبات', icon: 'list' },
@@ -162,9 +162,9 @@ function notifItem(n) {
   </div>`;
 }
 
-/* ترحيب أعلى الرئيسية
-   title: العنوان (يمكن أن يحتوي <span class="hl">كلمة مظللة</span>)
-   side: ما يظهر بجانب الترحيب (صورة أو ملاحظة لاصقة) */
+/* ترحيب أعلى الرئيسية (شريط رسمي)
+   title: العنوان
+   side: ما يظهر بجانب الترحيب (شعار هندسي أو لوحة «عبارة اليوم») */
 function welcomeBanner(title, text, side = '', actions = '') {
   return `<section class="greet">
     <div>
@@ -175,11 +175,22 @@ function welcomeBanner(title, text, side = '', actions = '') {
     ${side}
   </section>`;
 }
+/* زخرفة هندسية رسمية (نجمة ثمانية) بدل الرسومات.
+   المعامل file بقي للتوافق مع الاستدعاءات القديمة ولا يُستخدم. */
 function artImg(file) {
-  return `<img class="art" src="${BASE}assets/img/${file}" alt="" width="190" height="160">`;
+  return `<div class="greet-emblem" aria-hidden="true">${geoMotif()}</div>`;
 }
+function geoMotif() {
+  return `<svg viewBox="0 0 120 120" width="120" height="120" fill="none" stroke="currentColor" stroke-width="1.5">
+    <rect x="25" y="25" width="70" height="70" rx="2"/>
+    <rect x="25" y="25" width="70" height="70" rx="2" transform="rotate(45 60 60)"/>
+    <circle cx="60" cy="60" r="20"/>
+    <circle cx="60" cy="60" r="49" stroke-dasharray="2 5"/>
+  </svg>`;
+}
+/* لوحة «عبارة اليوم» بأسلوب رسمي (بدل الملاحظة اللاصقة) */
 function stickyNote(text, label = 'عبارة اليوم', tone = '') {
-  return `<figure class="note ${tone}" style="margin:0"><small>${esc(label)}</small>${esc(text)}</figure>`;
+  return `<aside class="greet-quote"><span class="greet-quote-label">${esc(label)}</span><p>${esc(text)}</p></aside>`;
 }
 
 /* ==================== عناصر مشتركة بين اللوحات ==================== */

@@ -19,3 +19,6 @@ config.local.php
 
 # إعدادات Claude المحلية
 .claude/
+
+# صور اختبارات المتصفح المؤقتة
+.playwright-mcp/

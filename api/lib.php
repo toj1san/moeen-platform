@@ -26,14 +26,15 @@ const TABLES = [
     'subjects' => ['sql' => 'subjects',
         'cols' => ['name' => 'name', 'desc' => 'description', 'icon' => 'icon', 'tone' => 'tone']],
     'exams' => ['sql' => 'exams',
-        'cols' => ['subjectId' => 'subject_id', 'grade' => 'grade', 'title' => 'title', 'minutes' => 'minutes'],
+        'cols' => ['kind' => 'kind', 'subjectId' => 'subject_id', 'grade' => 'grade', 'title' => 'title', 'minutes' => 'minutes'],
         'int' => ['subjectId', 'grade', 'minutes']],
     'examResults' => ['sql' => 'exam_results',
         'cols' => ['studentId' => 'student_id', 'examId' => 'exam_id', 'score' => 'score', 'date' => 'taken_at'],
         'int' => ['studentId', 'examId', 'score']],
     'courses' => ['sql' => 'courses',
-        'cols' => ['subjectId' => 'subject_id', 'grade' => 'grade', 'type' => 'type', 'title' => 'title', 'minutes' => 'minutes'],
-        'int' => ['subjectId', 'grade', 'minutes']],
+        'cols' => ['subjectId' => 'subject_id', 'grade' => 'grade', 'term' => 'term', 'type' => 'type', 'title' => 'title', 'minutes' => 'minutes',
+            'source' => 'source', 'playlistId' => 'playlist_id', 'examId' => 'exam_id'],
+        'int' => ['subjectId', 'grade', 'term', 'minutes', 'examId']],
     'courseProgress' => ['sql' => 'course_progress',
         'cols' => ['studentId' => 'student_id', 'courseId' => 'course_id', 'done' => 'done_lessons'],
         'int' => ['studentId', 'courseId'], 'json' => ['done']],
@@ -142,7 +143,15 @@ function attach_nested(string $table, array $rows): array
     }
     if ($table === 'courses') {
         $l = [];
-        foreach (db()->query("SELECT course_id, title FROM lessons WHERE course_id IN ($in) ORDER BY sort_order, id") as $r) $l[$r['course_id']][] = $r['title'];
+        /* كل درس: عنوانه + معرّف فيديو يوتيوب + مدته + اختبار ما بعد الدرس */
+        foreach (db()->query("SELECT course_id, title, video_id, minutes, exam_id FROM lessons WHERE course_id IN ($in) ORDER BY sort_order, id") as $r) {
+            $l[$r['course_id']][] = array_filter([
+                'title' => $r['title'],
+                'videoId' => $r['video_id'],
+                'minutes' => $r['minutes'] === null ? null : (int) $r['minutes'],
+                'examId' => $r['exam_id'] === null ? null : (int) $r['exam_id'],
+            ], fn($v) => $v !== null);
+        }
         foreach ($rows as &$c) $c['lessons'] = $l[$c['id']] ?? [];
     }
     return $rows;
@@ -220,10 +229,36 @@ function write_nested(string $table, int $id, array $row): void
         }
     }
     if ($table === 'courses' && isset($row['lessons'])) {
+        /* الاختبارات المسموح ربطها: اختبارات قصيرة (quiz) من صف الوحدة ومادتها فقط */
+        $cs = $pdo->prepare('SELECT grade, subject_id FROM courses WHERE id = ?');
+        $cs->execute([$id]);
+        $course = $cs->fetch();
+        $qs = $pdo->prepare("SELECT id FROM exams WHERE kind = 'quiz' AND grade = ? AND subject_id = ?");
+        $qs->execute([$course['grade'] ?? 0, $course['subject_id'] ?? 0]);
+        $allowed = array_map('intval', $qs->fetchAll(PDO::FETCH_COLUMN));
         $pdo->prepare('DELETE FROM lessons WHERE course_id = ?')->execute([$id]);
-        $st = $pdo->prepare('INSERT INTO lessons (course_id, title, sort_order) VALUES (?, ?, ?)');
-        foreach (array_values($row['lessons']) as $i => $title) $st->execute([$id, (string) $title, $i]);
+        $st = $pdo->prepare('INSERT INTO lessons (course_id, title, video_id, minutes, exam_id, sort_order) VALUES (?, ?, ?, ?, ?, ?)');
+        foreach (array_values($row['lessons']) as $i => $l) {
+            if (!is_array($l)) $l = ['title' => (string) $l];   // دعم الصيغة القديمة: عنوان فقط
+            $title = mb_substr(trim((string) ($l['title'] ?? '')), 0, 150);
+            if ($title === '') continue;
+            $video = youtube_id((string) ($l['videoId'] ?? ''));
+            $mins = min(600, max(0, (int) ($l['minutes'] ?? 0))) ?: null;   // مدة الدرس بالدقائق (حد أعلى معقول)
+            $exam = (int) ($l['examId'] ?? 0);
+            if ($exam && !in_array($exam, $allowed, true)) $exam = 0;   // غير موجود أو ليس اختبار درس لهذه الوحدة
+            $st->execute([$id, $title, $video, $mins, $exam ?: null, $i]);
+        }
     }
+}
+
+/* استخراج معرّف فيديو يوتيوب (11 حرفًا) من رابط أو معرّف، وإلا null
+   يقبل: https://www.youtube.com/watch?v=ID ، https://youtu.be/ID ، /embed/ID ، أو ID مباشرة */
+function youtube_id(string $s): ?string
+{
+    $s = trim($s);
+    if (preg_match('~^[\w-]{11}$~', $s)) return $s;
+    if (preg_match('~(?:v=|youtu\.be/|/embed/|/shorts/|/live/)([\w-]{11})~', $s, $m)) return $m[1];
+    return null;
 }
 
 /* ---------- 4) الصلاحيات ----------
@@ -295,8 +330,13 @@ function authorize(?array $me, string $action, string $table, array $row, ?array
             /* examResults: لا يحفظها الطالب مباشرة؛ الخادم يصححها في api/exam.php */
             case 'courseProgress':
                 if ($action === 'remove' || ($action === 'update' && (!$old || $old['studentId'] !== $myId))) $deny();
-                $done = array_values(array_unique(array_map('intval', (array) ($row['done'] ?? []))));
-                return $action === 'insert' ? ['studentId' => $myId, 'courseId' => (int) ($row['courseId'] ?? 0), 'done' => $done] : ['done' => $done];
+                $courseId = $action === 'insert' ? (int) ($row['courseId'] ?? 0) : (int) $old['courseId'];
+                $cnt = db()->prepare('SELECT COUNT(*) FROM lessons WHERE course_id = ?');
+                $cnt->execute([$courseId]);
+                $n = (int) $cnt->fetchColumn();
+                /* نقبل فقط أرقام دروس موجودة فعلًا (0 .. عدد الدروس - 1) */
+                $done = array_values(array_filter(array_unique(array_map('intval', (array) ($row['done'] ?? []))), fn ($i) => $i >= 0 && $i < $n));
+                return $action === 'insert' ? ['studentId' => $myId, 'courseId' => $courseId, 'done' => $done] : ['done' => $done];
             case 'users':
                 if ($action !== 'update' || !$old || $old['id'] !== $myId) $deny();
                 return only_keys($row, ['name', 'grade']);

@@ -41,7 +41,10 @@ if ($action !== 'insert' && !$old) fail('العنصر غير موجود', 404);
 
 $row = authorize($me, $action, $table, (array) ($in['row'] ?? []), $old);
 
+/* كل عملية حفظ داخل معاملة واحدة: إن فشل أي جزء (مثل درس واحد) يُلغى كل شيء ولا تضيع البيانات القديمة */
+$pdo = db();
 try {
+    $pdo->beginTransaction();
     if ($action === 'insert') {
         $saved = insert_row($table, $row);
         /* تسجيل زائر جديد: ننبّه المديرين بوجود طلب بانتظار القبول */
@@ -50,14 +53,19 @@ try {
             $st->execute(['طلب تسجيل جديد', $saved['name'] . ' يطلب الانضمام للمنصة.', today()]);
             $saved = ['id' => $saved['id'], 'name' => $saved['name']];   // الزائر لا يحتاج باقي البيانات
         }
+        $pdo->commit();
         json_out(['row' => $saved]);
     }
     if ($action === 'update') {
-        json_out(['row' => update_row($table, $id, $row)]);
+        $saved = update_row($table, $id, $row);
+        $pdo->commit();
+        json_out(['row' => $saved]);
     }
     delete_row($table, $id);
+    $pdo->commit();
     json_out(['ok' => true]);
 } catch (PDOException $e) {
+    if ($pdo->inTransaction()) $pdo->rollBack();
     /* أشهر الأخطاء: قيمة مكررة أو مرجع غير موجود */
     fail($e->getCode() === '23000' ? 'تعذّر الحفظ: البيانات مكررة أو مرتبطة بعنصر غير موجود' : 'خطأ في قاعدة البيانات', 400);
 }
