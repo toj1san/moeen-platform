@@ -21,6 +21,29 @@ function arCount(n, [one, two, few, many]) {
 const LESSONS_W = ['درس', 'درسان', 'دروس', 'درسًا'];
 const QUIZZES_W = ['اختبار قصير', 'اختباران قصيران', 'اختبارات قصيرة', 'اختبارًا قصيرًا'];
 
+/* نص سؤال أو خيار: يُعزل العدد السالب (مثل −3) باتجاه يسار-يمين حتى لا تنتقل إشارة السالب إلى يمينه في النص العربي */
+function mathText(s) {
+  return esc(s).replace(/(^|[\s(،,:=])([−-]\d[\d.,/²³]*)/g, '$1<bdi dir="ltr">$2</bdi>');
+}
+
+/* الفصل الدراسي للوحدة، وترتيب الوحدات: المادة ثم الفصل ثم ترتيب الإضافة */
+function termName(t) {
+  return ['', 'الفصل الدراسي الأول', 'الفصل الدراسي الثاني', 'الفصل الدراسي الثالث'][t || 1] || '';
+}
+const byUnitOrder = (a, b) => a.subjectId - b.subjectId || (a.term || 1) - (b.term || 1) || a.id - b.id;
+/* أزرار اختيار الفصل الدراسي (الكل / الأول / الثاني) */
+function termTabs(active) {
+  return `<div class="segmented" id="termTabs" role="group" aria-label="الفصل الدراسي">
+    ${[[0, 'كل الفصول'], [1, 'الفصل الأول'], [2, 'الفصل الثاني']].map(([t, n]) => `<button type="button" data-term="${t}" class="${t === active ? 'active' : ''}" aria-pressed="${t === active}">${n}</button>`).join('')}
+  </div>`;
+}
+function bindTermTabs(root, onChange) {
+  $$('#termTabs button', root).forEach((b) => (b.onclick = () => {
+    $$('#termTabs button', root).forEach((x) => { x.classList.toggle('active', x === b); x.setAttribute('aria-pressed', x === b); });
+    onChange(Number(b.dataset.term));
+  }));
+}
+
 const $ = (sel, root = document) => root.querySelector(sel);
 const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
 

@@ -670,6 +670,8 @@ table.table { width: 100%; border-collapse: collapse; min-width: 600px; font-var
   .steps { grid-template-columns: minmax(0, 1fr); }
   .structure li:nth-child(n) { padding-inline-start: 0; }
   .toolbar .input, .toolbar .select { min-width: 0; flex: 1; }
+  .toolbar .segmented { flex: 1 1 100%; }   /* أزرار الفصل والنوع في سطر كامل حتى لا تضغط القوائم بجانبها */
+  .toolbar .segmented button { flex: 1; }
   .hide-sm { display: none !important; }
   .modal-body, .modal-head, .modal-foot { padding-inline: 16px; }
   .section { padding-block: 56px; }

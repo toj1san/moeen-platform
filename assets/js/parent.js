@@ -147,7 +147,7 @@ const Pages = {
     const avg = Store.averageOf(child.id);
     const t = childTasks(child);
     const results = Store.resultsOf(child.id).sort((a, b) => b.date.localeCompare(a.date));
-    const courses = Store.where('courses', (c) => c.grade === child.grade);
+    const courses = Store.where('courses', (c) => c.grade === child.grade).sort(byUnitOrder);
 
     el.innerHTML = `
       <div class="section-title">
@@ -170,11 +170,9 @@ const Pages = {
         </section>
         <section class="card">
           <div class="card-head"><h3>${icon('play')} التقدم في الوحدات الدراسية</h3></div>
-          <div class="stack" style="gap:12px">${courses.map((c) => {
-            const p = Store.progressOf(child.id, c.id);
-            const pct = Store.unitPct(c, p);
-            return `<div><div class="row-between small"><span><b>${esc(c.title)}</b> <span class="muted">• ${subjectName(c.subjectId)}</span></span><b>${pct}%</b></div><div class="progress ${pct === 100 ? 'green' : ''}"><span style="width:${pct}%"></span></div></div>`;
-          }).join('') || emptyState('لا توجد وحدات لهذا الصف', 'play')}</div>
+          <div class="stack" style="gap:12px">${courses.map((c) => ({ c, pct: Store.unitPct(c, Store.progressOf(child.id, c.id)) })).filter((x) => x.pct > 0).map(({ c, pct }) =>
+            `<div><div class="row-between small"><span><b>${esc(c.title)}</b> <span class="muted">• ${subjectName(c.subjectId)} • ${termName(c.term)}</span></span><b>${pct}%</b></div><div class="progress ${pct === 100 ? 'green' : ''}"><span style="width:${pct}%"></span></div></div>`
+          ).join('') || emptyState(courses.length ? 'لم يبدأ الطالب أي وحدة دراسية بعد' : 'لا توجد وحدات لهذا الصف', 'play')}</div>
         </section>
       </div>
       <section class="card">
@@ -192,7 +190,7 @@ const Pages = {
     if (!child) { el.innerHTML = noChildren(); return; }
     /* اختبارات الوحدات فقط؛ نتائج اختبارات الدروس القصيرة تظهر في صفحة متابعة المستوى */
     const exams = Store.where('exams', (x) => x.grade === child.grade && !Store.isQuiz(x));
-    const courses = Store.where('courses', (c) => c.grade === child.grade);
+    const courses = Store.where('courses', (c) => c.grade === child.grade).sort(byUnitOrder);
     el.innerHTML = `
       <div class="section-title"><h2>محتوى ${gradeName(child.grade)} <span class="muted small">(${esc(child.name)})</span></h2>${childPicker(u, child)}</div>
       <div class="grid grid-2">
@@ -209,7 +207,7 @@ const Pages = {
           <div class="stack" style="gap:10px">${courses.map((c) => {
             const p = Store.progressOf(child.id, c.id);
             const pct = Store.unitPct(c, p);
-            return `<div class="row">${subjectIcon(c.subjectId)}<div style="flex:1"><b>${esc(c.title)}</b><div class="small muted">${subjectName(c.subjectId)} • ${arCount(c.lessons.length, LESSONS_W)} • ${c.minutes} دقيقة${c.source ? ` • ${esc(c.source)}` : ''}</div></div><span class="badge ${pct === 100 ? 'badge-green' : ''}">${pct}%</span></div>`;
+            return `<div class="row">${subjectIcon(c.subjectId)}<div style="flex:1"><b>${esc(c.title)}</b><div class="small muted">${subjectName(c.subjectId)} • ${termName(c.term)} • ${arCount(c.lessons.length, LESSONS_W)} • ${c.minutes} دقيقة${c.source ? ` • ${esc(c.source)}` : ''}</div></div><span class="badge ${pct === 100 ? 'badge-green' : ''}">${pct}%</span></div>`;
           }).join('') || emptyState('لا توجد وحدات', 'play')}</div>
         </section>
       </div>`;

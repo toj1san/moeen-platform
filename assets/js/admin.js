@@ -150,18 +150,20 @@ const Pages = {
         <div class="toolbar">
           <select class="select" id="fGrade" aria-label="الصف"><option value="">كل الصفوف</option>${gradeOptions()}</select>
           <select class="select" id="fSubject" aria-label="المادة"><option value="">كل المواد</option>${subjectOptions()}</select>
+          <select class="select" id="fTerm" aria-label="الفصل الدراسي"><option value="">كل الفصول</option><option value="1">الفصل الأول</option><option value="2">الفصل الثاني</option></select>
           <button class="btn btn-primary" id="addCourse">${icon('plus')} إضافة وحدة</button>
         </div>
       </div>
       <p class="muted" style="margin-top:-6px">كل وحدة تضم دروسًا، ولكل درس رابط شرح من يوتيوب واختبار قصير اختياري بعده.</p>
       <div class="grid grid-3" id="courseGrid"></div>`;
     const draw = () => {
-      const g = Number($('#fGrade').value), sId = Number($('#fSubject').value);
-      const list = Store.where('courses', (c) => (!g || c.grade === g) && (!sId || c.subjectId === sId));
+      const g = Number($('#fGrade').value), sId = Number($('#fSubject').value), t = Number($('#fTerm').value);
+      const list = Store.where('courses', (c) => (!g || c.grade === g) && (!sId || c.subjectId === sId) && (!t || (c.term || 1) === t))
+        .sort((a, b) => a.grade - b.grade || byUnitOrder(a, b));
       $('#courseGrid').innerHTML = list.map((c) => {
         const ls = Store.lessonsOf(c);
         return `<article class="card unit-card">
-          <div class="top">${subjectIcon(c.subjectId)}<div style="flex:1;min-width:0"><span class="small muted">${subjectName(c.subjectId)} • ${gradeName(c.grade)}</span><h4>${esc(c.title)}</h4></div></div>
+          <div class="top">${subjectIcon(c.subjectId)}<div style="flex:1;min-width:0"><span class="small muted">${subjectName(c.subjectId)} • ${gradeName(c.grade)} • ${termName(c.term)}</span><h4>${esc(c.title)}</h4></div></div>
           <div class="meta"><span>${icon('layers', 'icon-sm')} ${arCount(ls.length, LESSONS_W)}</span><span>${icon('play', 'icon-sm')} ${arCount(ls.filter((l) => l.videoId).length, ['مقطع مرئي', 'مقطعان مرئيان', 'مقاطع مرئية', 'مقطعًا مرئيًا'])}</span><span>${icon('clipboard', 'icon-sm')} ${arCount(ls.filter((l) => l.examId).length, QUIZZES_W)}</span></div>
           ${c.source ? `<p class="source-credit">المصدر: ${esc(c.source)}</p>` : '<p class="source-credit">لم يُحدَّد مصدر الشرح</p>'}
           <div class="row"><button class="btn btn-sm btn-soft" style="flex:1" data-edit="${c.id}">${icon('edit', 'icon-sm')} تعديل</button><button class="btn btn-sm btn-danger" data-del="${c.id}" aria-label="حذف الوحدة">${icon('trash', 'icon-sm')} حذف</button></div>
@@ -174,6 +176,7 @@ const Pages = {
     };
     $('#fGrade').onchange = draw;
     $('#fSubject').onchange = draw;
+    $('#fTerm').onchange = draw;
     $('#addCourse').onclick = () => courseForm();
     draw();
   },

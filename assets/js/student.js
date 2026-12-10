@@ -132,6 +132,13 @@ const Pages = {
   /* ---------------- الاختبارات ---------------- */
   exams(el, u) {
     let quizzes = new URLSearchParams(location.search).get('type') === 'quiz';
+    let term = 0;
+    /* الفصل الدراسي لكل اختبار مأخوذ من الوحدة المرتبط بها (الاختبارات غير المرتبطة بوحدة تظهر في كل الفصول) */
+    const termOf = new Map();
+    Store.where('courses', (c) => c.grade === u.grade).forEach((c) => {
+      if (c.examId) termOf.set(c.examId, c.term || 1);
+      (c.lessons || []).forEach((l) => l.examId && termOf.set(l.examId, c.term || 1));
+    });
     el.innerHTML = `
       <div class="section-title">
         <h2>اختبارات ${gradeName(u.grade)}</h2>
@@ -140,15 +147,17 @@ const Pages = {
             <button type="button" data-kind="exam" class="${quizzes ? '' : 'active'}">اختبارات الوحدات</button>
             <button type="button" data-kind="quiz" class="${quizzes ? 'active' : ''}">اختبارات الدروس</button>
           </div>
-          <select class="select" id="fSubject"><option value="">عرض جميع المقررات</option>${subjectOptions('', u.grade)}</select>
-          <select class="select" id="fState"><option value="">الكل</option><option value="new">لم تُؤدَّ</option><option value="done">مُنجزة</option></select>
+          ${termTabs(term)}
+          <select class="select" id="fSubject" aria-label="المادة"><option value="">عرض جميع المقررات</option>${subjectOptions('', u.grade)}</select>
+          <select class="select" id="fState" aria-label="حالة الاختبار"><option value="">الكل</option><option value="new">لم تُؤدَّ</option><option value="done">مُنجزة</option></select>
         </div>
       </div>
       <div class="grid grid-3" id="examList"></div>`;
     const draw = () => {
       const list = examsFor(u, quizzes);
       const s = Number($('#fSubject').value), st = $('#fState').value;
-      const items = list.filter((x) => (!s || x.exam.subjectId === s) && (!st || (st === 'done' ? x.result : !x.result)));
+      const items = list.filter((x) => (!s || x.exam.subjectId === s) && (!st || (st === 'done' ? x.result : !x.result))
+        && (!term || !termOf.has(x.exam.id) || termOf.get(x.exam.id) === term));
       $('#examList').innerHTML = items.map(({ exam, result }) => `
         <article class="card subject-card">
           <div class="top">${subjectIcon(exam.subjectId)}<div style="flex:1"><h4>${esc(exam.title)}</h4><span class="small muted">${subjectName(exam.subjectId)}</span></div>
@@ -160,6 +169,7 @@ const Pages = {
     };
     $('#fSubject').onchange = draw;
     $('#fState').onchange = draw;
+    bindTermTabs(el, (t) => { term = t; draw(); });
     $$('#kindTabs button').forEach((b) => (b.onclick = () => {
       quizzes = b.dataset.kind === 'quiz';
       $$('#kindTabs button').forEach((x) => x.classList.toggle('active', x === b));
@@ -171,13 +181,15 @@ const Pages = {
   /* ---------------- الوحدات والدروس ---------------- */
   /* الوحدات الدراسية: كل وحدة دروس مرئية من يوتيوب، وبعد كل درس اختبار قصير */
   courses(el, u) {
-    const list = Store.where('courses', (c) => c.grade === u.grade);
+    const list = Store.where('courses', (c) => c.grade === u.grade).sort(byUnitOrder);
+    let term = Number(new URLSearchParams(location.search).get('term')) || 0;
     const subjects = Store.subjectsForGrade(u.grade).filter((s) => list.some((c) => c.subjectId === s.id));
     const preset = Number(new URLSearchParams(location.search).get('subject')) || '';
     el.innerHTML = `
       <div class="section-title">
         <h2>الشروحات والوحدات الدراسية</h2>
         <div class="toolbar">
+          ${termTabs(term)}
           <label class="sr-only" for="fSubject">المادة</label>
           <select class="select" id="fSubject"><option value="">جميع المواد</option>${subjects.map((s) => `<option value="${s.id}" ${s.id === preset ? 'selected' : ''}>${esc(s.name)}</option>`).join('')}</select>
         </div>
@@ -186,11 +198,12 @@ const Pages = {
       <div class="grid grid-3" id="courseList"></div>`;
     const draw = () => {
       const s = Number($('#fSubject').value);
-      $('#courseList').innerHTML = list.filter((c) => !s || c.subjectId === s).map((c) => unitCard(c, u)).join('')
+      $('#courseList').innerHTML = list.filter((c) => (!s || c.subjectId === s) && (!term || (c.term || 1) === term)).map((c) => unitCard(c, u)).join('')
         || emptyState('لا توجد وحدات دراسية لصفك بعد', 'play');
       $$('[data-course]', el).forEach((b) => (b.onclick = () => courseModal(Number(b.dataset.course), u)));
     };
     $('#fSubject').onchange = draw;
+    bindTermTabs(el, (t) => { term = t; draw(); });
     draw();
   },
 
@@ -312,8 +325,8 @@ function examModal(id, u, onDone) {
     wide: true,
     body: `<div class="row-between" style="margin-bottom:14px"><span class="badge">${subjectName(ex.subjectId)}</span><span class="muted small">${icon('clock', 'icon-sm')} ${ex.minutes} دقائق</span></div>
       <form id="examForm">${ex.questions.map((q, i) => `
-        <fieldset class="question" style="margin-inline:0"><h4>${i + 1}. ${esc(q.q)}</h4>
-          ${q.options.map((o, j) => `<label class="option" data-q="${i}" data-o="${j}"><input type="radio" name="q${i}" value="${j}" required> ${esc(o)}</label>`).join('')}
+        <fieldset class="question" style="margin-inline:0"><h4>${i + 1}. ${mathText(q.q)}</h4>
+          ${q.options.map((o, j) => `<label class="option" data-q="${i}" data-o="${j}"><input type="radio" name="q${i}" value="${j}" required> ${mathText(o)}</label>`).join('')}
         </fieldset>`).join('')}</form>
       <div id="examResult"></div>`,
     footer: `<button class="btn btn-ghost" data-close>إغلاق</button><button class="btn btn-primary" form="examForm" id="submitExam">تسليم الإجابات</button>`,
@@ -355,10 +368,6 @@ function unitCard(c, u) {
     <div><div class="row-between small"><span class="muted">نسبة الإنجاز</span><b>${pct}%</b></div><div class="progress ${pct === 100 ? 'green' : ''}"><span style="width:${pct}%"></span></div></div>
     <button class="btn ${pct ? 'btn-soft' : 'btn-primary'} btn-sm" data-course="${c.id}">${pct === 100 ? 'مراجعة الوحدة' : pct ? 'متابعة الدراسة' : 'ابدأ الوحدة'}</button>
   </article>`;
-}
-
-function termName(t) {
-  return ['', 'الفصل الدراسي الأول', 'الفصل الدراسي الثاني', 'الفصل الدراسي الثالث'][t || 1] || '';
 }
 
 /* رابط تضمين يوتيوب (youtube-nocookie لا يضع ملفات تتبع قبل التشغيل) */
