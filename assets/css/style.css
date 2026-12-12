@@ -26,6 +26,8 @@
   --primary: #287a49;       /* تباين 5:1 مع النص الأبيض */
   --primary-hover: #1f673c;
   --on-primary: #ffffff;
+  --pay-bg: #000000;      /* زر Apple Pay: أسود في النهاري */
+  --pay-fg: #ffffff;
   --primary-soft: #d9f0de;  /* أخضر فاتح للخلفيات والأزرار الهادئة */
   --primary-soft-text: #1b5732;
 
@@ -94,6 +96,8 @@
   --primary: #7fd69a;       /* أخضر فاتح على الخلفية الداكنة */
   --primary-hover: #9ae2b0;
   --on-primary: #0b2214;
+  --pay-bg: #ffffff;      /* وأبيض في الليلي حسب إرشادات Apple */
+  --pay-fg: #000000;
   --primary-soft: #1f3d2b;
   --primary-soft-text: #bdeccc;
 
@@ -491,6 +495,62 @@ table.table { width: 100%; border-collapse: collapse; min-width: 600px; font-var
 .plan li { display: flex; gap: 8px; align-items: center; font-size: var(--fs-sm); }
 .plan li .icon { color: var(--green); }
 
+/* المدرس الخصوصي */
+.field > span { font-weight: 600; font-size: var(--fs-sm); }
+.tutor-hero { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+.tutor-hero .price, .summary .total b { font-family: var(--font-display); font-size: 28px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.tutor-hero .price small { font-family: var(--font-body); font-size: var(--fs-sm); color: var(--muted); font-weight: 500; }
+.tutor-grid { grid-template-columns: minmax(0, 1.6fr) minmax(280px, 1fr); align-items: start; }
+.summary { position: sticky; top: 88px; }
+.choice-set { border: 0; padding: 0; margin: 0; min-width: 0; }
+.choice-set legend { font-weight: 700; margin-bottom: 10px; padding: 0; }
+.choice-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 10px; }
+.choice-grid.chips { grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); }
+.choice { position: relative; cursor: pointer; }
+.choice input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+.choice > span {
+  display: flex; align-items: center; gap: 10px; flex-wrap: wrap; min-height: 44px; padding: 10px 12px;
+  border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface);
+  transition: border-color var(--t-fast) var(--ease), background var(--t-fast) var(--ease);
+}
+.chips .choice > span { justify-content: center; font-weight: 600; }
+.choice > span small { color: var(--muted); width: 100%; margin-inline-start: 44px; margin-top: -8px; }
+.choice:hover > span { border-color: var(--primary); }
+.choice input:checked + span { border-color: var(--primary); background: var(--primary-soft); box-shadow: inset 0 0 0 1px var(--primary); }
+.choice input:focus-visible + span { outline: 2px solid var(--primary); outline-offset: 2px; }
+.feature-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
+.feature-list li { display: flex; gap: 8px; align-items: center; font-size: var(--fs-sm); }
+.feature-list .icon { color: var(--green); flex: none; }
+.lines { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
+.lines li { display: flex; justify-content: space-between; gap: 12px; align-items: center; }
+.lines b { font-variant-numeric: tabular-nums; }
+.total { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding-top: 12px; margin-top: 12px; border-top: 1px dashed var(--border); }
+.applepay {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 48px; padding: 0 20px;
+  border: 0; border-radius: var(--radius); background: var(--pay-bg); color: var(--pay-fg); cursor: pointer; font-size: 16px;
+  transition: opacity var(--t-fast) var(--ease);
+}
+.applepay b { font-family: -apple-system, "SF Pro Display", "Helvetica Neue", Arial, sans-serif; font-size: 20px; font-weight: 600; direction: ltr; }
+.applepay:hover:not(:disabled) { opacity: .85; }
+.applepay:focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
+.applepay:disabled { opacity: .35; cursor: not-allowed; }
+.pay-sheet { display: grid; gap: 14px; }
+.kv { display: grid; grid-template-columns: max-content 1fr; gap: 10px 20px; margin: 0 0 16px; }
+.kv dt { color: var(--muted); }
+.kv dd { margin: 0; }
+
+/* الدعم الفني */
+.faq details { border-bottom: 1px solid var(--border); }
+.faq details:last-child { border-bottom: 0; }
+.faq summary { cursor: pointer; padding: 12px 0; font-weight: 600; list-style-position: inside; }
+.faq summary:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; border-radius: 4px; }
+.faq p { margin: 0 0 12px; color: var(--muted); line-height: 1.8; }
+.ticket { padding: 14px 16px; border: 1px solid var(--border); border-radius: var(--radius); display: grid; gap: 8px; }
+.ticket > p { margin: 0; line-height: 1.8; }
+.ticket-reply { padding: 10px 12px; border-radius: var(--radius-sm); background: var(--primary-soft); }
+.ticket-reply b { display: flex; align-items: center; gap: 6px; font-size: var(--fs-sm); }
+.ticket-reply p { margin: 4px 0 0; line-height: 1.8; }
+
 /* ==========================================================
    8) النافذة المنبثقة والرسائل السريعة
    ========================================================== */
@@ -639,6 +699,8 @@ table.table { width: 100%; border-collapse: collapse; min-width: 600px; font-var
   .grid-main { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 980px) {
+  .tutor-grid { grid-template-columns: minmax(0, 1fr); }
+  .summary { position: static; }
   .sidebar { transform: translateX(100%); visibility: hidden; box-shadow: var(--shadow-2); }
   [dir="ltr"] .sidebar { transform: translateX(-100%); }
   body.nav-open .sidebar { transform: none; visibility: visible; }

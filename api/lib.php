@@ -50,6 +50,16 @@ const TABLES = [
     'subscriptions' => ['sql' => 'subscriptions',
         'cols' => ['parentId' => 'parent_id', 'planId' => 'plan_id', 'status' => 'status', 'start' => 'start_date', 'end' => 'end_date'],
         'int' => ['parentId', 'planId']],
+    'tutorPlans' => ['sql' => 'tutor_plans',
+        'cols' => ['name' => 'name', 'price' => 'price', 'period' => 'period', 'features' => 'features', 'nationalities' => 'nationalities'],
+        'float' => ['price'], 'json' => ['features', 'nationalities']],
+    'tutorSubscriptions' => ['sql' => 'tutor_subscriptions',
+        'cols' => ['parentId' => 'parent_id', 'children' => 'children', 'nationality' => 'nationality', 'subjectId' => 'subject_id', 'total' => 'total',
+            'status' => 'status', 'payment' => 'payment_method', 'paymentRef' => 'payment_ref', 'start' => 'start_date', 'end' => 'end_date'],
+        'int' => ['parentId', 'subjectId'], 'float' => ['total'], 'json' => ['children']],
+    'supportTickets' => ['sql' => 'support_tickets',
+        'cols' => ['userId' => 'user_id', 'category' => 'category', 'subject' => 'subject', 'message' => 'message', 'status' => 'status', 'reply' => 'reply', 'date' => 'created_at'],
+        'int' => ['userId']],
     'requirements' => ['sql' => 'requirements',
         'cols' => ['category' => 'category', 'title' => 'title', 'desc' => 'description']],
 ];
@@ -322,6 +332,18 @@ function authorize(?array $me, string $action, string $table, array $row, ?array
         return only_keys($row, ['read']);
     }
 
+    /* الدعم الفني: الطالب وولي الأمر يرسلان تذاكرهما فقط، والرد للمدير */
+    if ($table === 'supportTickets') {
+        if ($action !== 'insert') $deny();
+        $cats = ['مشكلة تقنية', 'الحساب وكلمة المرور', 'الاشتراك والدفع', 'المحتوى والدروس', 'اقتراح أو ملاحظة'];
+        $subject = trim((string) ($row['subject'] ?? ''));
+        $message = trim((string) ($row['message'] ?? ''));
+        if (!in_array($row['category'] ?? '', $cats, true)) fail('اختر نوع المشكلة');
+        if ($subject === '' || $message === '') fail('اكتب عنوان التذكرة وتفاصيلها');
+        return ['userId' => $myId, 'category' => $row['category'], 'subject' => mb_substr($subject, 0, 120), 'message' => mb_substr($message, 0, 1000),
+            'status' => 'open', 'reply' => '', 'date' => today()];
+    }
+
     if ($role === 'student') {
         switch ($table) {
             case 'tasks':
@@ -362,6 +384,30 @@ function authorize(?array $me, string $action, string $table, array $row, ?array
                 if (!$plan) fail('الباقة غير موجودة');
                 return ['parentId' => $myId, 'planId' => $plan['id'], 'status' => 'active', 'start' => today(),
                     'end' => date('Y-m-d', strtotime($plan['period'] === 'سنويًا' ? '+1 year' : '+1 month'))];
+            case 'tutorSubscriptions':
+                /* الإلغاء: ولي الأمر يوقف اشتراكه فقط */
+                if ($action === 'update') {
+                    if (!$old || $old['parentId'] !== $myId || ($row['status'] ?? '') !== 'ended') $deny();
+                    return ['status' => 'ended'];
+                }
+                if ($action !== 'insert') $deny();
+                $plan = read_table('tutorPlans')[0] ?? null;
+                if (!$plan) fail('باقة المدرس الخصوصي غير متاحة');
+                $st = db()->prepare("SELECT 1 FROM tutor_subscriptions WHERE parent_id = ? AND status = 'active'");
+                $st->execute([$myId]);
+                if ($st->fetchColumn()) fail('لديك اشتراك مدرس خصوصي فعّال');
+                $kids = array_values(array_unique(array_map('intval', (array) ($row['children'] ?? []))));
+                if (!$kids) fail('اختر طفلًا واحدًا على الأقل');
+                foreach ($kids as $k) if (!linked($myId, $k)) fail('أحد الأبناء غير مرتبط بحسابك');
+                if (!in_array($row['nationality'] ?? '', $plan['nationalities'], true)) fail('اختر جنسية المدرس');
+                $subject = (int) ($row['subjectId'] ?? 0);
+                if ($subject && !find_row('subjects', $subject)) fail('المادة غير موجودة');
+                /* السعر يُحسب هنا لا في المتصفح: الطفلان الأول والثاني كاملًا، والثالث فما بعده بالنصف */
+                $total = 0;
+                foreach ($kids as $i => $k) $total += $i >= 2 ? $plan['price'] / 2 : $plan['price'];
+                return ['parentId' => $myId, 'children' => $kids, 'nationality' => $row['nationality'], 'subjectId' => $subject ?: null,
+                    'total' => $total, 'status' => 'active', 'payment' => 'apple_pay',   // Apple Pay هي طريقة الدفع الوحيدة (محاكاة)
+                    'paymentRef' => 'AP-' . strtoupper(bin2hex(random_bytes(4))), 'start' => today(), 'end' => date('Y-m-d', strtotime('+1 month'))];
         }
     }
     $deny();
@@ -387,12 +433,13 @@ function snapshot(?array $me): array
         'subjects' => read_table('subjects'),
         'courses' => read_table('courses'),
         'plans' => read_table('plans'),
+        'tutorPlans' => read_table('tutorPlans'),
         'requirements' => read_table('requirements'),
         'quotes' => db()->query('SELECT text FROM quotes ORDER BY id')->fetchAll(PDO::FETCH_COLUMN),
         'permissionList' => array_map(fn($p) => ['key' => $p['perm_key'], 'label' => $p['label']], db()->query('SELECT * FROM permissions')->fetchAll()),
         'rolePermissions' => role_permissions(),
     ];
-    $empty = ['users' => [], 'parentChildren' => [], 'exams' => [], 'examResults' => [], 'courseProgress' => [], 'tasks' => [], 'notifications' => [], 'subscriptions' => []];
+    $empty = ['users' => [], 'parentChildren' => [], 'exams' => [], 'examResults' => [], 'courseProgress' => [], 'tasks' => [], 'notifications' => [], 'subscriptions' => [], 'tutorSubscriptions' => [], 'supportTickets' => []];
     if (!$me) {
         /* الزائر: محتوى عام فقط (الاختبارات بدون أسئلتها) */
         $exams = array_map(fn($e) => ['questions' => []] + $e, read_table('exams'));
@@ -416,6 +463,8 @@ function snapshot(?array $me): array
             'tasks' => read_table('tasks', 'student_id = ?', [$id]),
             'notifications' => read_table('notifications', 'user_id = ?', [$id]),
             'subscriptions' => [],
+            'tutorSubscriptions' => [],
+            'supportTickets' => read_table('supportTickets', 'user_id = ?', [$id]),
         ] + $common;
     }
     /* ولي الأمر: نفسه + أبناؤه وبياناتهم */
@@ -431,6 +480,8 @@ function snapshot(?array $me): array
         'tasks' => read_table('tasks', "student_id IN ($in)"),
         'notifications' => read_table('notifications', 'user_id = ?', [$id]),
         'subscriptions' => read_table('subscriptions', 'parent_id = ?', [$id]),
+        'tutorSubscriptions' => read_table('tutorSubscriptions', 'parent_id = ?', [$id]),
+        'supportTickets' => read_table('supportTickets', 'user_id = ?', [$id]),
     ] + $common;
 }
 

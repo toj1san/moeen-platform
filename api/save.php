@@ -53,6 +53,11 @@ try {
             $st->execute(['طلب تسجيل جديد', $saved['name'] . ' يطلب الانضمام للمنصة.', today()]);
             $saved = ['id' => $saved['id'], 'name' => $saved['name']];   // الزائر لا يحتاج باقي البيانات
         }
+        /* تذكرة دعم جديدة: ننبّه المديرين */
+        if ($table === 'supportTickets' && ($me['role'] ?? '') !== 'admin') {
+            $st = db()->prepare('INSERT INTO notifications (user_id, title, body, type, is_read, created_at) SELECT id, ?, ?, "user", 0, ? FROM users WHERE role = "admin"');
+            $st->execute(['تذكرة دعم جديدة', $me['name'] . ': ' . $saved['subject'], today()]);
+        }
         $pdo->commit();
         json_out(['row' => $saved]);
     }

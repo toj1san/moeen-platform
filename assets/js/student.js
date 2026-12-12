@@ -250,6 +250,7 @@ const Pages = {
 
   /* ---------------- التنبيهات ---------------- */
   notifications: notificationsPage,
+  support: supportPage,
 };
 
 /* ==================== دوال مساعدة للطالب ==================== */
