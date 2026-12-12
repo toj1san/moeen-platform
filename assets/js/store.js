@@ -71,6 +71,10 @@ const Store = {
       this.db = null;
     }
     if (!this.db) this.reset(false);
+    /* نسخة محفوظة من إصدار أقدم: نضيف الجداول الجديدة فقط دون المساس بالبيانات */
+    let added = false;
+    Object.keys(SEED).forEach((k) => { if (!(k in this.db)) { this.db[k] = JSON.parse(JSON.stringify(SEED[k])); added = true; } });
+    if (added) this.save();
     return this.db;
   },
 
@@ -269,6 +273,15 @@ const Store = {
   /* تحديد تنبيهات كمقروءة */
   markRead(list) {
     list.filter((n) => !n.read).forEach((n) => this.update('notifications', n.id, { read: true }));
+  },
+
+  /* سعر المدرس الخصوصي: الطفلان الأول والثاني بالسعر كاملًا، والثالث فما بعده بنصف السعر
+     (نفس الحساب في api/lib.php، والخادم لا يثق بالسعر القادم من المتصفح) */
+  tutorPrices(price, count) {
+    return Array.from({ length: count }, (_, i) => (i >= 2 ? price / 2 : price));
+  },
+  tutorPlan() {
+    return this.all('tutorPlans')[0] || SEED.tutorPlans[0];
   },
 
   notify(userId, title, body, type = 'info') {

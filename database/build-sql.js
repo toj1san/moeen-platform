@@ -206,6 +206,46 @@ CREATE TABLE subscriptions (
   FOREIGN KEY (plan_id) REFERENCES plans(id)
 );
 
+-- باقة المدرس الخصوصي (سعر الطفل الواحد شهريًا، والجنسيات المتاحة بصيغة JSON)
+CREATE TABLE tutor_plans (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  name VARCHAR(100) NOT NULL,
+  price DECIMAL(8,2) NOT NULL DEFAULT 0,
+  period VARCHAR(30) NOT NULL DEFAULT '',
+  features TEXT NOT NULL,
+  nationalities TEXT NOT NULL
+);
+
+-- اشتراكات المدرس الخصوصي (الأبناء بصيغة JSON، والدفع عبر Apple Pay فقط)
+CREATE TABLE tutor_subscriptions (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  parent_id INT NOT NULL,
+  children TEXT NOT NULL,
+  nationality VARCHAR(30) NOT NULL,
+  subject_id INT NULL,
+  total DECIMAL(8,2) NOT NULL,
+  status ENUM('active','ended') NOT NULL DEFAULT 'active',
+  payment_method ENUM('apple_pay') NOT NULL DEFAULT 'apple_pay',
+  payment_ref VARCHAR(20) NOT NULL,
+  start_date DATE NOT NULL,
+  end_date DATE NOT NULL,
+  FOREIGN KEY (parent_id) REFERENCES users(id) ON DELETE CASCADE,
+  FOREIGN KEY (subject_id) REFERENCES subjects(id) ON DELETE SET NULL
+);
+
+-- تذاكر الدعم الفني
+CREATE TABLE support_tickets (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  user_id INT NOT NULL,
+  category VARCHAR(40) NOT NULL,
+  subject VARCHAR(120) NOT NULL,
+  message TEXT NOT NULL,
+  status ENUM('open','answered','closed') NOT NULL DEFAULT 'open',
+  reply TEXT,
+  created_at DATE NOT NULL,
+  FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+);
+
 -- قائمة الصلاحيات
 CREATE TABLE permissions (
   perm_key VARCHAR(50) PRIMARY KEY,
@@ -261,6 +301,12 @@ out += ins('tasks', ['id', 'student_id', 'subject_id', 'title', 'due_date', 'don
 out += ins('notifications', ['id', 'user_id', 'title', 'body', 'type', 'is_read', 'created_at'], S.notifications.map((n) => [n.id, n.userId, n.title, n.body, n.type, n.read, n.date]));
 out += ins('plans', ['id', 'name', 'price', 'period', 'features'], S.plans.map((p) => [p.id, p.name, p.price, p.period, JSON.stringify(p.features)]));
 out += ins('subscriptions', ['id', 'parent_id', 'plan_id', 'status', 'start_date', 'end_date'], S.subscriptions.map((s) => [s.id, s.parentId, s.planId, s.status, s.start, s.end]));
+out += ins('tutor_plans', ['id', 'name', 'price', 'period', 'features', 'nationalities'],
+  S.tutorPlans.map((p) => [p.id, p.name, p.price, p.period, JSON.stringify(p.features), JSON.stringify(p.nationalities)]));
+out += ins('tutor_subscriptions', ['id', 'parent_id', 'children', 'nationality', 'subject_id', 'total', 'status', 'payment_method', 'payment_ref', 'start_date', 'end_date'],
+  S.tutorSubscriptions.map((s) => [s.id, s.parentId, JSON.stringify(s.children), s.nationality, s.subjectId ?? null, s.total, s.status, s.payment, s.paymentRef, s.start, s.end]));
+out += ins('support_tickets', ['id', 'user_id', 'category', 'subject', 'message', 'status', 'reply', 'created_at'],
+  S.supportTickets.map((t) => [t.id, t.userId, t.category, t.subject, t.message, t.status, t.reply, t.date]));
 out += ins('permissions', ['perm_key', 'label'], S.permissionList.map((p) => [p.key, p.label]));
 out += ins('role_permissions', ['role', 'perm_key'], Object.entries(S.rolePermissions).flatMap(([r, ks]) => ks.map((k) => [r, k])));
 out += ins('requirements', ['id', 'category', 'title', 'description'], S.requirements.map((r) => [r.id, r.category, r.title, r.desc]));

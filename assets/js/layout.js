@@ -14,6 +14,7 @@ const NAV = {
     { page: 'courses', file: 'courses.html', label: 'الوحدات والدروس', icon: 'play' },
     { page: 'tasks', file: 'tasks.html', label: 'المهام والواجبات', icon: 'checkCircle' },
     { page: 'notifications', file: 'notifications.html', label: 'التنبيهات', icon: 'bell' },
+    { page: 'support', file: 'support.html', label: 'الدعم الفني', icon: 'headset' },
   ],
   parent: [
     { page: 'home', file: 'index.html', label: 'الرئيسية', icon: 'home' },
@@ -21,7 +22,9 @@ const NAV = {
     { page: 'progress', file: 'progress.html', label: 'متابعة مستوى الطالب', icon: 'chart' },
     { page: 'content', file: 'content.html', label: 'الاختبارات والوحدات', icon: 'clipboard' },
     { page: 'subscription', file: 'subscription.html', label: 'الاشتراك', icon: 'crown' },
+    { page: 'tutor', file: 'tutor.html', label: 'المدرس الخصوصي', icon: 'cap' },
     { page: 'notifications', file: 'notifications.html', label: 'التنبيهات', icon: 'bell' },
+    { page: 'support', file: 'support.html', label: 'الدعم الفني', icon: 'headset' },
   ],
   admin: [
     { page: 'home', file: 'index.html', label: 'الرئيسية', icon: 'home' },
@@ -32,6 +35,7 @@ const NAV = {
     { page: 'permissions', file: 'permissions.html', label: 'الصلاحيات وتوزيعها', icon: 'shield' },
     { page: 'requirements', file: 'requirements.html', label: 'تحديد المتطلبات', icon: 'list' },
     { page: 'subscriptions', file: 'subscriptions.html', label: 'الاشتراكات', icon: 'crown' },
+    { page: 'support', file: 'support.html', label: 'تذاكر الدعم الفني', icon: 'headset' },
   ],
 };
 
@@ -214,6 +218,71 @@ function notificationsPage(el, u) {
     </section>`;
   $('#readAll').onclick = () => { Store.markRead(list); App.render(); };
   $$('[data-del-n]', el).forEach((b) => (b.onclick = () => { Store.remove('notifications', b.dataset.delN); App.render(); }));
+}
+
+/* ---------------- الدعم الفني (مشتركة بين الطالب وولي الأمر) ----------------
+   بيانات التواصل تجريبية لأغراض العرض */
+const SUPPORT_CATEGORIES = ['مشكلة تقنية', 'الحساب وكلمة المرور', 'الاشتراك والدفع', 'المحتوى والدروس', 'اقتراح أو ملاحظة'];
+const SUPPORT_CONTACTS = [
+  { icon: 'phone', label: 'الهاتف الموحد', value: '9200 00000', note: 'الأحد – الخميس، 8 ص – 4 م' },
+  { icon: 'chat', label: 'واتساب', value: '050 000 0000', note: 'رد خلال ساعات العمل' },
+  { icon: 'mail', label: 'البريد الإلكتروني', value: 'support@moeen.sa', note: 'رد خلال يوم عمل' },
+];
+const SUPPORT_FAQ = [
+  ['نسيت كلمة المرور، ماذا أفعل؟', 'أرسل تذكرة من نوع «الحساب وكلمة المرور» بالبريد المسجل، وسيعيد فريق الدعم تعيينها لك.'],
+  ['الفيديو لا يعمل داخل الدرس', 'تأكد من اتصال الإنترنت ثم حدّث الصفحة. إن استمرت المشكلة أرسل تذكرة واذكر اسم الدرس.'],
+  ['كيف أربط حساب ابني بحسابي؟', 'من صفحة «أبنائي وإضافة طفل» أدخل بريد حساب الابن، أو أنشئ له حسابًا جديدًا مباشرة.'],
+  ['كيف يُحسب سعر المدرس الخصوصي؟', 'السعر لكل طفل شهريًا، والطفل الثالث فما بعده بنصف السعر. الدفع عبر Apple Pay فقط.'],
+  ['هل يمكن إلغاء الاشتراك؟', 'نعم، من صفحة «المدرس الخصوصي» زر «إلغاء الاشتراك»، ويبقى فعّالًا حتى إلغائه.'],
+];
+function ticketStatus(s) {
+  return { open: '<span class="badge badge-amber">قيد المراجعة</span>', answered: '<span class="badge badge-green">تم الرد</span>', closed: '<span class="badge">مغلقة</span>' }[s] || '';
+}
+function supportPage(el, u) {
+  const mine = Store.where('supportTickets', (t) => t.userId === u.id).sort((a, b) => b.id - a.id);
+  el.innerHTML = `
+    <div class="grid grid-3">${SUPPORT_CONTACTS.map((c) => `
+      <section class="card row" style="align-items:flex-start">
+        <span class="pill-icon">${icon(c.icon)}</span>
+        <div><div class="small muted">${c.label}</div><b dir="ltr" style="display:block;text-align:start">${c.value}</b><div class="small muted">${c.note}</div></div>
+      </section>`).join('')}</div>
+    <p class="small muted" style="margin:0">بيانات التواصل أعلاه تجريبية لأغراض العرض.</p>
+    <div class="grid grid-2" style="align-items:start">
+      <section class="card">
+        <div class="card-head"><h3>${icon('chat')} تذكرة دعم جديدة</h3></div>
+        <form id="ticketForm" class="stack">
+          <label class="field"><span>نوع المشكلة</span>
+            <select class="select" name="category" required>${SUPPORT_CATEGORIES.map((c) => `<option>${c}</option>`).join('')}</select></label>
+          <label class="field"><span>العنوان</span><input class="input" name="subject" required maxlength="120" placeholder="مثال: الفيديو لا يعمل"></label>
+          <label class="field"><span>التفاصيل</span><textarea class="textarea" name="message" required rows="4" maxlength="1000" placeholder="اشرح المشكلة باختصار"></textarea></label>
+          <button class="btn btn-primary">${icon('check')} إرسال التذكرة</button>
+        </form>
+      </section>
+      <section class="card">
+        <div class="card-head"><h3>${icon('info')} الأسئلة الشائعة</h3></div>
+        <div class="faq">${SUPPORT_FAQ.map(([q, a]) => `<details><summary>${q}</summary><p>${a}</p></details>`).join('')}</div>
+      </section>
+    </div>
+    <section class="card">
+      <div class="card-head"><h3>${icon('list')} تذاكري</h3></div>
+      ${mine.length ? `<div class="stack">${mine.map((t) => `
+        <article class="ticket">
+          <div class="row" style="justify-content:space-between;flex-wrap:wrap"><b>${esc(t.subject)}</b><span class="row" style="gap:8px"><span class="small muted">${esc(t.category)} • ${fmtDate(t.date)}</span>${ticketStatus(t.status)}</span></div>
+          <p>${esc(t.message)}</p>
+          ${t.reply ? `<div class="ticket-reply"><b>${icon('headset', 'icon-sm')} رد فريق الدعم</b><p>${esc(t.reply)}</p></div>` : ''}
+        </article>`).join('')}</div>` : emptyState('لم ترسل أي تذكرة بعد', 'chat')}
+    </section>`;
+  $('#ticketForm').onsubmit = (e) => {
+    e.preventDefault();
+    const d = formData(e.target);
+    try {
+      Store.insert('supportTickets', { userId: u.id, category: d.category, subject: d.subject.trim(), message: d.message.trim(), status: 'open', reply: '', date: today() });
+    } catch (err) { toast(err.message, 'error'); return; }
+    /* في الوضع الثابت ننبّه المدير من المتصفح، وعلى الخادم يفعلها api/save.php */
+    if (!Store.server) Store.where('users', (x) => x.role === 'admin').forEach((a) => Store.notify(a.id, 'تذكرة دعم جديدة', `${u.name}: ${d.subject.trim()}`, 'user'));
+    toast('تم إرسال التذكرة، وسيرد فريق الدعم قريبًا');
+    App.render();
+  };
 }
 
 document.addEventListener('DOMContentLoaded', () => App.init());

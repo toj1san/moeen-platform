@@ -246,7 +246,125 @@ const Pages = {
     }));
   },
 
+  /* ---------------- المدرس الخصوصي ---------------- */
+  tutor(el, u) {
+    const plan = Store.tutorPlan();
+    const kids = Store.childrenOf(u.id);
+    const active = Store.where('tutorSubscriptions', (s) => s.parentId === u.id && s.status === 'active')[0];
+    const sar = (n) => `${Number.isInteger(n) ? n : n.toFixed(2)} ريال`;
+    const head = `
+      <section class="card tutor-hero">
+        <span class="pill-icon tone-amber">${icon('cap')}</span>
+        <div style="flex:1;min-width:220px">
+          <h3 style="margin:0">اشتراك ${esc(plan.name)}</h3>
+          <p class="muted" style="margin:4px 0 0">مدرس متخصص يتابع ابنك في المادة التي تختارها، بجنسية تختارها أنت.</p>
+        </div>
+        <div class="price">${plan.price} <small>ريال لكل طفل / ${esc(plan.period)}</small></div>
+      </section>`;
+    const features = `<ul class="feature-list">${plan.features.map((f) => `<li>${icon('check', 'icon-sm')} ${esc(f)}</li>`).join('')}</ul>`;
+
+    if (active) {
+      const names = active.children.map((id) => Store.find('users', id)?.name || '—');
+      el.innerHTML = `${head}
+        <section class="card">
+          <div class="card-head"><h3>${icon('checkCircle')} اشتراكك الحالي</h3><span class="badge badge-green">فعّال</span></div>
+          <dl class="kv">
+            <dt>الأبناء</dt><dd>${names.map(esc).join('، ')}</dd>
+            <dt>جنسية المدرس</dt><dd>${esc(active.nationality)}</dd>
+            <dt>المادة</dt><dd>${active.subjectId ? esc(subjectName(active.subjectId)) : 'كل المواد'}</dd>
+            <dt>المبلغ الشهري</dt><dd><b>${sar(active.total)}</b></dd>
+            <dt>طريقة الدفع</dt><dd>Apple Pay • <span dir="ltr">${esc(active.paymentRef)}</span></dd>
+            <dt>المدة</dt><dd>من ${fmtDate(active.start)} إلى ${fmtDate(active.end)}</dd>
+          </dl>
+          <div class="row" style="justify-content:flex-end"><button class="btn btn-danger" id="cancelTutor">إلغاء الاشتراك</button></div>
+        </section>
+        <section class="card"><div class="card-head"><h3>${icon('star')} ما يشمله الاشتراك</h3></div>${features}</section>`;
+      $('#cancelTutor').onclick = async () => {
+        if (!(await confirmBox('إلغاء اشتراك المدرس الخصوصي؟', { okText: 'إلغاء الاشتراك' }))) return;
+        Store.update('tutorSubscriptions', active.id, { status: 'ended' });
+        toast('تم إلغاء الاشتراك'); App.render();
+      };
+      return;
+    }
+
+    if (!kids.length) { el.innerHTML = head + noChildren(); return; }
+    const grades = [...new Set(kids.map((k) => k.grade))];
+    const subjects = Store.all('subjects').filter((s) => grades.some((g) => s.grades.includes(g)));
+    el.innerHTML = `${head}
+      <div class="grid tutor-grid">
+        <form class="card stack" id="tutorForm">
+          <fieldset class="choice-set"><legend>1. اختر الأبناء</legend>
+            <div class="choice-grid">${kids.map((k) => `
+              <label class="choice"><input type="checkbox" name="kid" value="${k.id}"><span>${avatar(k, 'avatar-sm')}<b>${esc(k.name)}</b><small>${gradeName(k.grade)}</small></span></label>`).join('')}</div>
+            ${kids.length < 3 ? `<p class="small muted" style="margin:6px 0 0">الطفل الثالث بنصف السعر. <a href="children.html">أضف طفلًا آخر</a></p>` : ''}
+          </fieldset>
+          <fieldset class="choice-set"><legend>2. جنسية المدرس</legend>
+            <div class="choice-grid chips">${plan.nationalities.map((n, i) => `
+              <label class="choice"><input type="radio" name="nationality" value="${esc(n)}" ${i === 0 ? 'checked' : ''}><span>${esc(n)}</span></label>`).join('')}</div>
+          </fieldset>
+          <label class="field"><span>3. المادة</span>
+            <select class="select" name="subjectId"><option value="0">كل المواد</option>${subjects.map((s) => `<option value="${s.id}">${esc(s.name)}</option>`).join('')}</select></label>
+          ${features}
+        </form>
+        <aside class="card stack summary" aria-live="polite">
+          <div class="card-head"><h3>${icon('wallet')} ملخص الدفع</h3></div>
+          <div id="tutorSummary"></div>
+          <button type="button" class="applepay" id="payBtn" disabled aria-label="الدفع عبر Apple Pay"><span aria-hidden="true">الدفع عبر</span><b>Apple Pay</b></button>
+          <p class="small muted" style="margin:0;text-align:center">الدفع عبر Apple Pay فقط. نسخة تجريبية: لا يتم أي دفع حقيقي.</p>
+        </aside>
+      </div>`;
+
+    const form = $('#tutorForm');
+    const state = () => {
+      const ids = $$('input[name=kid]:checked', form).map((x) => Number(x.value));
+      const prices = Store.tutorPrices(plan.price, ids.length);
+      return { ids, prices, total: prices.reduce((a, b) => a + b, 0), nationality: $('input[name=nationality]:checked', form).value, subjectId: Number(form.subjectId.value) };
+    };
+    const draw = () => {
+      const s = state();
+      $('#tutorSummary').innerHTML = s.ids.length ? `
+        <ul class="lines">${s.ids.map((id, i) => `<li><span>${esc(Store.find('users', id).name)}${i >= 2 ? ' <span class="badge badge-pink">نصف السعر</span>' : ''}</span><b>${sar(s.prices[i])}</b></li>`).join('')}
+          <li class="muted"><span>المدرس</span><span>${esc(s.nationality)} • ${s.subjectId ? esc(subjectName(s.subjectId)) : 'كل المواد'}</span></li></ul>
+        <div class="total"><span>الإجمالي الشهري</span><b>${sar(s.total)}</b></div>` : `<p class="muted" style="margin:0">اختر طفلًا واحدًا على الأقل.</p>`;
+      $('#payBtn').disabled = !s.ids.length;
+    };
+    form.addEventListener('change', draw);
+    draw();
+
+    $('#payBtn').onclick = () => {
+      const s = state();
+      openModal({
+        title: 'Apple Pay',
+        body: `<div class="pay-sheet">
+            <div class="row"><img src="${BASE}assets/img/logo.svg" alt="" width="40" height="40"><div><b>منصة مُعين</b><div class="small muted">${esc(plan.name)} • ${s.ids.length} ${s.ids.length === 1 ? 'طفل' : 'أطفال'}</div></div></div>
+            <ul class="lines">${s.ids.map((id, i) => `<li><span>${esc(Store.find('users', id).name)}</span><b>${sar(s.prices[i])}</b></li>`).join('')}</ul>
+            <div class="total"><span>ادفع لمنصة مُعين</span><b>${sar(s.total)}</b></div>
+            <p class="small muted" style="margin:0">محاكاة لشاشة Apple Pay لأغراض العرض. لا تُطلب أي بيانات بطاقة ولا يتم خصم أي مبلغ.</p>
+          </div>`,
+        footer: `<button class="btn btn-ghost" data-close>إلغاء</button><button class="applepay" data-confirm style="flex:1"><span>تأكيد بـ</span><b>Face ID</b></button>`,
+        onMount(m, close) {
+          $('[data-confirm]', m).onclick = (e) => {
+            e.currentTarget.disabled = true;
+            e.currentTarget.innerHTML = '<span>جارٍ التأكيد…</span>';
+            setTimeout(() => {
+              const end = new Date(); end.setMonth(end.getMonth() + 1);
+              try {
+                Store.insert('tutorSubscriptions', { parentId: u.id, children: s.ids, nationality: s.nationality, subjectId: s.subjectId || null,
+                  total: s.total, status: 'active', payment: 'apple_pay', paymentRef: 'AP-' + Math.random().toString(16).slice(2, 10).toUpperCase(),
+                  start: today(), end: end.toISOString().slice(0, 10) });
+              } catch (err) { close(); toast(err.message, 'error'); return; }
+              close();
+              toast('تم الدفع وتفعيل اشتراك المدرس الخصوصي');
+              App.render();
+            }, 900);
+          };
+        },
+      });
+    };
+  },
+
   notifications: notificationsPage,
+  support: supportPage,
 };
 
 /* بطاقة طفل */

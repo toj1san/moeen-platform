@@ -181,6 +181,46 @@ CREATE TABLE subscriptions (
   FOREIGN KEY (plan_id) REFERENCES plans(id)
 );
 
+-- باقة المدرس الخصوصي (سعر الطفل الواحد شهريًا، والجنسيات المتاحة بصيغة JSON)
+CREATE TABLE tutor_plans (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  name VARCHAR(100) NOT NULL,
+  price DECIMAL(8,2) NOT NULL DEFAULT 0,
+  period VARCHAR(30) NOT NULL DEFAULT '',
+  features TEXT NOT NULL,
+  nationalities TEXT NOT NULL
+);
+
+-- اشتراكات المدرس الخصوصي (الأبناء بصيغة JSON، والدفع عبر Apple Pay فقط)
+CREATE TABLE tutor_subscriptions (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  parent_id INT NOT NULL,
+  children TEXT NOT NULL,
+  nationality VARCHAR(30) NOT NULL,
+  subject_id INT NULL,
+  total DECIMAL(8,2) NOT NULL,
+  status ENUM('active','ended') NOT NULL DEFAULT 'active',
+  payment_method ENUM('apple_pay') NOT NULL DEFAULT 'apple_pay',
+  payment_ref VARCHAR(20) NOT NULL,
+  start_date DATE NOT NULL,
+  end_date DATE NOT NULL,
+  FOREIGN KEY (parent_id) REFERENCES users(id) ON DELETE CASCADE,
+  FOREIGN KEY (subject_id) REFERENCES subjects(id) ON DELETE SET NULL
+);
+
+-- تذاكر الدعم الفني
+CREATE TABLE support_tickets (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  user_id INT NOT NULL,
+  category VARCHAR(40) NOT NULL,
+  subject VARCHAR(120) NOT NULL,
+  message TEXT NOT NULL,
+  status ENUM('open','answered','closed') NOT NULL DEFAULT 'open',
+  reply TEXT,
+  created_at DATE NOT NULL,
+  FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+);
+
 -- قائمة الصلاحيات
 CREATE TABLE permissions (
   perm_key VARCHAR(50) PRIMARY KEY,
@@ -2236,6 +2276,11 @@ INSERT INTO plans (id, name, price, period, features) VALUES
   (3, 'الباقة السنوية', 249, 'سنويًا', '["متابعة حتى 5 أبناء","كل مزايا الشهرية","تقرير شهري مفصل","خصم 28%"]');
 INSERT INTO subscriptions (id, parent_id, plan_id, status, start_date, end_date) VALUES
   (1, 4, 2, 'active', '2026-11-21', '2026-12-21');
+INSERT INTO tutor_plans (id, name, price, period, features, nationalities) VALUES
+  (1, 'المدرس الخصوصي', 300, 'شهريًا', '["8 حصص شهريًا لكل طفل (عن بُعد)","مدرس متخصص في المادة التي تختارها","تقرير مكتوب لولي الأمر بعد كل حصة","الطفل الثالث فما بعده بنصف السعر"]', '["سعودي","مصري","أردني","سوري","سوداني"]');
+INSERT INTO support_tickets (id, user_id, category, subject, message, status, reply, created_at) VALUES
+  (1, 2, 'المحتوى والدروس', 'فيديو لا يعمل', 'فيديو درس «المعادلات ذات الخطوتين» لا يظهر عندي.', 'answered', 'شكرًا لك يا علي، أعدنا ربط الفيديو ويعمل الآن. إن تكررت المشكلة حدّث الصفحة.', '2026-12-05'),
+  (2, 4, 'الاشتراك والدفع', 'استفسار عن خصم الإخوة', 'هل خصم الطفل الثالث يشمل الطفل الرابع أيضًا؟', 'open', '', '2026-12-09');
 INSERT INTO permissions (perm_key, label) VALUES
   ('view_subjects', 'عرض المواد الدراسية'),
   ('take_exams', 'حل الاختبارات'),

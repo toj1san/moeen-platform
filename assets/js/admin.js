@@ -319,6 +319,78 @@ const Pages = {
       Store.update('subscriptions', b.dataset.end, { status: 'ended' });
       toast('تم إيقاف الاشتراك'); App.render();
     }));
+
+    /* اشتراكات المدرس الخصوصي */
+    const tp = Store.tutorPlan();
+    const tsubs = Store.all('tutorSubscriptions').slice().sort((a, b) => b.id - a.id);
+    const tActive = tsubs.filter((s) => s.status === 'active');
+    const sec = document.createElement('section');
+    sec.className = 'card';
+    sec.innerHTML = `
+      <div class="card-head"><h3>${icon('cap')} المدرس الخصوصي</h3><span class="small muted">${tActive.length} اشتراك فعّال • ${tActive.reduce((a, s) => a + s.total, 0)} ريال شهريًا</span></div>
+      <form class="row" id="tutorPrice" style="flex-wrap:wrap">
+        <span>سعر الطفل الواحد شهريًا (الطفل الثالث فما بعده بنصفه):</span>
+        <input class="input" type="number" min="0" name="price" value="${tp.price}" aria-label="سعر المدرس الخصوصي" style="max-width:140px;padding-block:7px">
+        <button class="btn btn-sm btn-soft">تحديث السعر</button>
+      </form>
+      ${tsubs.length ? `<div class="table-wrap"><table class="table"><thead><tr><th>ولي الأمر</th><th>الأبناء</th><th>الجنسية</th><th>المادة</th><th>المبلغ</th><th>الدفع</th><th>الحالة</th><th></th></tr></thead><tbody>
+      ${tsubs.map((s) => `<tr><td>${esc(Store.find('users', s.parentId)?.name || '—')}</td><td>${s.children.length}</td><td>${esc(s.nationality)}</td>
+        <td>${s.subjectId ? esc(subjectName(s.subjectId)) : 'كل المواد'}</td><td>${s.total} ريال</td><td>Apple Pay<div class="small muted" dir="ltr" style="text-align:start">${esc(s.paymentRef)}</div></td>
+        <td>${s.status === 'active' ? '<span class="badge badge-green">فعّال</span>' : '<span class="badge badge-red">منتهي</span>'}</td>
+        <td><div class="actions">${s.status === 'active' ? `<button class="btn btn-sm btn-danger" data-tend="${s.id}">إيقاف</button>` : ''}</div></td></tr>`).join('')}
+      </tbody></table></div>` : emptyState('لا توجد اشتراكات مدرس خصوصي بعد', 'cap')}`;
+    el.appendChild(sec);
+    $('#tutorPrice').onsubmit = (e) => {
+      e.preventDefault();
+      Store.update('tutorPlans', tp.id, { price: Math.max(0, Number(formData(e.target).price) || 0) });
+      toast('تم تحديث سعر المدرس الخصوصي'); App.render();
+    };
+    $$('[data-tend]', el).forEach((b) => (b.onclick = async () => {
+      if (!(await confirmBox('إيقاف اشتراك المدرس الخصوصي؟', { okText: 'إيقاف' }))) return;
+      Store.update('tutorSubscriptions', b.dataset.tend, { status: 'ended' });
+      toast('تم إيقاف الاشتراك'); App.render();
+    }));
+  },
+
+  /* ---------------- تذاكر الدعم الفني ---------------- */
+  support(el) {
+    let filter = 'open';
+    const draw = () => {
+      const all = Store.all('supportTickets').slice().sort((a, b) => b.id - a.id);
+      const list = filter === 'all' ? all : all.filter((t) => t.status === filter);
+      const count = (s) => all.filter((t) => t.status === s).length;
+      el.innerHTML = `
+        <div class="grid grid-3">
+          ${statCard('chat', 'tone-amber', count('open'), 'بانتظار الرد')}
+          ${statCard('checkCircle', 'tone-green', count('answered'), 'تم الرد')}
+          ${statCard('list', '', all.length, 'كل التذاكر')}
+        </div>
+        <section class="card">
+          <div class="toolbar"><div class="segmented" role="group" aria-label="حالة التذكرة">${[['open', 'بانتظار الرد'], ['answered', 'تم الرد'], ['closed', 'مغلقة'], ['all', 'الكل']].map(([k, l]) =>
+            `<button class="${k === filter ? 'active' : ''}" aria-pressed="${k === filter}" data-f="${k}">${l}</button>`).join('')}</div></div>
+          ${list.length ? `<div class="stack">${list.map((t) => { const who = Store.find('users', t.userId); return `
+            <article class="ticket">
+              <div class="row" style="justify-content:space-between;flex-wrap:wrap"><b>${esc(t.subject)}</b><span class="row" style="gap:8px"><span class="small muted">${who ? esc(who.name) + ' • ' + roleLabel(who) : '—'} • ${esc(t.category)} • ${fmtDate(t.date)}</span>${ticketStatus(t.status)}</span></div>
+              <p>${esc(t.message)}</p>
+              ${t.reply ? `<div class="ticket-reply"><b>${icon('headset', 'icon-sm')} الرد</b><p>${esc(t.reply)}</p></div>` : ''}
+              ${t.status !== 'closed' ? `<form class="row" data-reply="${t.id}" style="flex-wrap:wrap">
+                <input class="input" name="reply" required placeholder="اكتب الرد" aria-label="الرد على التذكرة" style="flex:1;min-width:200px">
+                <button class="btn btn-sm btn-primary">إرسال الرد</button>
+                <button type="button" class="btn btn-sm btn-ghost" data-close-t="${t.id}">إغلاق التذكرة</button></form>` : ''}
+            </article>`; }).join('')}</div>` : emptyState('لا توجد تذاكر هنا', 'chat')}
+        </section>`;
+      $$('[data-f]', el).forEach((b) => (b.onclick = () => { filter = b.dataset.f; draw(); }));
+      $$('[data-reply]', el).forEach((f) => (f.onsubmit = (e) => {
+        e.preventDefault();
+        const t = Store.find('supportTickets', f.dataset.reply);
+        const reply = formData(f).reply.trim();
+        Store.update('supportTickets', t.id, { reply, status: 'answered' });
+        Store.notify(t.userId, 'رد على تذكرة الدعم', `«${t.subject}»: ${reply}`, 'info');
+        toast('تم إرسال الرد'); draw();
+      }));
+      $$('[data-close-t]', el).forEach((b) => (b.onclick = () => { Store.update('supportTickets', b.dataset.closeT, { status: 'closed' }); toast('تم إغلاق التذكرة'); draw(); }));
+    };
+    draw();
   },
 };
 
