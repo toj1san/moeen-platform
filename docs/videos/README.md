@@ -2,7 +2,7 @@
 
 [![الدليل المرئي الشامل](posters/moeen-full-guide.jpg)](https://toj1san.github.io/moeen-platform/docs/videos/)
 
-> **اضغط الصورة لمشاهدة المقطع** (27:05، بلا صوت). يعمل في كل المتصفحات والجوال.
+> **اضغط الصورة لمشاهدة المقطع** (29:27، بلا صوت). يعمل في كل المتصفحات والجوال.
 >
 > GitHub لا يشغّل ملفات الفيديو من داخل المستودع (يكتفي بزر «View raw»)، لذلك المقاطع تعمل من صفحة المشغّل على GitHub Pages.
 
@@ -12,15 +12,15 @@
 
 | # | الفصل | يبدأ عند |
 |---|---|---|
-| 1 | [جلب الأكواد من GitHub](https://toj1san.github.io/moeen-platform/docs/videos/?t=11#guide) | 0:11 |
-| 2 | [تشغيل المشروع على جهازك](https://toj1san.github.io/moeen-platform/docs/videos/?t=169#guide) | 2:49 |
-| 3 | [الزائر والصفحة الرئيسية](https://toj1san.github.io/moeen-platform/docs/videos/?t=409#guide) | 6:49 |
-| 4 | [الطالب](https://toj1san.github.io/moeen-platform/docs/videos/?t=511#guide) | 8:31 |
-| 5 | [ولي الأمر](https://toj1san.github.io/moeen-platform/docs/videos/?t=753#guide) | 12:33 |
-| 6 | [المدرس الخصوصي](https://toj1san.github.io/moeen-platform/docs/videos/?t=885#guide) | 14:46 |
-| 7 | [الدعم الفني](https://toj1san.github.io/moeen-platform/docs/videos/?t=1035#guide) | 17:15 |
-| 8 | [المدير](https://toj1san.github.io/moeen-platform/docs/videos/?t=1144#guide) | 19:04 |
-| 9 | [كيف تعمل الأكواد من الداخل](https://toj1san.github.io/moeen-platform/docs/videos/?t=1325#guide) | 22:06 |
+| 1 | [جلب الأكواد من GitHub](https://toj1san.github.io/moeen-platform/docs/videos/?t=10#guide) | 0:11 |
+| 2 | [تشغيل المشروع على جهازك](https://toj1san.github.io/moeen-platform/docs/videos/?t=333#guide) | 5:34 |
+| 3 | [الزائر والصفحة الرئيسية](https://toj1san.github.io/moeen-platform/docs/videos/?t=537#guide) | 8:58 |
+| 4 | [الطالب](https://toj1san.github.io/moeen-platform/docs/videos/?t=640#guide) | 10:40 |
+| 5 | [ولي الأمر](https://toj1san.github.io/moeen-platform/docs/videos/?t=885#guide) | 14:46 |
+| 6 | [المدرس الخصوصي](https://toj1san.github.io/moeen-platform/docs/videos/?t=1018#guide) | 16:59 |
+| 7 | [الدعم الفني](https://toj1san.github.io/moeen-platform/docs/videos/?t=1168#guide) | 19:29 |
+| 8 | [المدير](https://toj1san.github.io/moeen-platform/docs/videos/?t=1277#guide) | 21:18 |
+| 9 | [كيف تعمل الأكواد من الداخل](https://toj1san.github.io/moeen-platform/docs/videos/?t=1461#guide) | 24:22 |
 
 الشرح نفسه مكتوبًا: [جلب الأكواد وتشغيلها](../06-جلب-الأكواد-وتشغيلها.md) • [فهم المشروع](../01-فهم-المشروع.md) • [الدليل المصوّر](../05-دليل-مصور-خطوة-بخطوة.md)
 
@@ -35,5 +35,6 @@
 
 ## كيف صُنع المقطع؟
 
-سُجّل آليًا بأداة Playwright من المنصة الحقيقية على XAMPP بمقاس 1280×720، ومن صفحة المشروع على GitHub، ومن phpMyAdmin.
+سُجّل آليًا بأداة Playwright من المنصة الحقيقية على XAMPP بدقة 1920×1080 (Full HD)، ومن صفحة المشروع على GitHub (مع إخفاء قسم المساهمين)، ومن phpMyAdmin.
+نوافذ ويندوز في الفصل الأول ولوحة XAMPP رسوم توضيحية.
 مدة ظهور كل بطاقة محسوبة من طول نصها ليكفي وقت قراءتها، والدائرة الصفراء تبيّن مكان كل ضغطة. بعد التسجيل أُعيدت قاعدة البيانات لحالتها الأصلية.
