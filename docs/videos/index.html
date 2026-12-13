@@ -22,14 +22,14 @@ article.small{background:#fff;border:1px solid #d9e3dc;border-radius:14px;overfl
 .jump{display:inline-block;margin-top:14px;background:#7fd69a;color:#0e281b;font-weight:700;border-radius:10px;padding:8px 20px;text-decoration:none}.jump:hover{background:#9be3b1}
 .jump:focus-visible,.dl a:focus-visible{outline:3px solid #e0b02c;outline-offset:2px}
 .dl{scroll-margin-top:12px}.dl .lead{margin:-8px 0 14px;color:#4f6357}.dl h3.grp{font-size:17px;margin:22px 0 10px}
-.cards{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}.cards.three{grid-template-columns:repeat(3,1fr)}
+.cards{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
 .card{background:#fff;border:1px solid #d9e3dc;border-radius:14px;padding:16px 18px;display:flex;flex-direction:column}
 .card h4{margin:0;font-size:18px}.card p{margin:4px 0 10px;color:#4f6357;font-size:15px}
 .card ol{margin:0 0 14px;padding-right:22px;font-size:15px}.card li{margin-bottom:4px}.card code{background:#eaf1ec;border-radius:5px;padding:0 6px;direction:ltr;unicode-bidi:isolate;font-size:.93em}
 .card .btn{margin-top:auto;display:block;text-align:center;background:#287a49;color:#fff;font-weight:700;border-radius:10px;padding:10px 14px;text-decoration:none}.card .btn:hover{background:#1f673c}
 .card .btn.alt{background:#fff;color:#1f673c;border:1px solid #287a49}.card .btn.alt:hover{background:#eaf1ec}
 .card .url{margin:8px 0 0;text-align:center;font-size:13px;direction:ltr;overflow-wrap:anywhere}
-@media (max-width:900px){.cards,.cards.three{grid-template-columns:1fr}}
+@media (max-width:900px){.cards{grid-template-columns:1fr}}
 footer{text-align:center;color:#4f6357;padding:0 0 30px;font-size:14px}footer a{color:#287a49}
 @media (max-width:900px){.full{grid-template-columns:1fr}}
 </style></head><body>
@@ -51,10 +51,11 @@ footer{text-align:center;color:#4f6357;padding:0 0 30px;font-size:14px}footer a{
 <div class="card"><h4>2. ملفات منصة مُعين</h4><p>المشروع كاملًا في ملف ZIP واحد (نحو 112 ميجابايت).</p><ol><li>اضغط الزر ليبدأ التنزيل مباشرة.</li><li>اضغط على الملف بالزر الأيمن ثم <b>Extract All</b> لفك الضغط.</li><li>انسخ المجلد الداخلي إلى <code>C:\xampp\htdocs</code> وسمّه <code>moeen</code>.</li></ol><a class="btn" href="https://github.com/toj1san/moeen-platform/archive/refs/heads/main.zip">تحميل ملفات المنصة</a><p class="url">moeen-platform-main.zip</p></div>
 </div>
 <h3 class="grp">اختياري</h3>
-<div class="cards three">
+<div class="cards">
 <div class="card"><h4>VS Code</h4><p>لقراءة الأكواد وتعديلها. اختر <b>Windows</b> من الصفحة.</p><a class="btn alt" href="https://code.visualstudio.com/Download" target="_blank" rel="noopener">تحميل VS Code</a><p class="url">code.visualstudio.com</p></div>
 <div class="card"><h4>GitHub Desktop</h4><p>لتحديث المشروع ورفع تعديلاتك بالأزرار، بلا أوامر.</p><a class="btn alt" href="https://desktop.github.com/download/" target="_blank" rel="noopener">تحميل GitHub Desktop</a><p class="url">desktop.github.com</p></div>
 <div class="card"><h4>Git</h4><p>للتعامل مع المشروع بالأوامر مثل <code>git clone</code>. اضغط <b>Click here to download</b>.</p><a class="btn alt" href="https://git-scm.com/install/windows" target="_blank" rel="noopener">تحميل Git</a><p class="url">git-scm.com</p></div>
+<div class="card"><h4>Node.js</h4><p>لا تحتاجه لتشغيل المنصة. يلزم فقط إذا عدّلت <code>assets/js/data.js</code> وأردت توليد ملف قاعدة البيانات من جديد.</p><a class="btn alt" href="https://nodejs.org/en/download" target="_blank" rel="noopener">تحميل Node.js</a><p class="url">nodejs.org</p></div>
 </div>
 </section>
 <h2 class="sec">مقاطع قصيرة</h2>
