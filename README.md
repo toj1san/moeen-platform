@@ -6,6 +6,24 @@
 > المنصة مربوطة بقاعدة البيانات `smart_student_db` عبر PHP وMySQL على XAMPP.
 > ونفس الملفات تعمل أيضًا كنسخة تجريبية بدون خادم (GitHub Pages) ببيانات محفوظة في المتصفح.
 
+## روابط التحميل
+
+كل البرامج مجانية، وروابطها من مواقعها الرسمية.
+
+**المطلوب لتشغيل المنصة:**
+
+- برنامج XAMPP، يشغّل المنصة وقاعدة البيانات: **[تحميل](https://www.apachefriends.org/download.html)**. في قسم **XAMPP for Windows** اضغط **Download (64 bit)** بجانب أول نسخة، ثم ثبّته بإعداداته كما هي.
+- ملفات منصة مُعين، المشروع كاملًا في ملف ZIP (نحو 112 ميجابايت): **[تحميل](https://github.com/toj1san/moeen-platform/archive/refs/heads/main.zip)**. يبدأ التنزيل مباشرة.
+
+**اختياري:**
+
+- برنامج VS Code لقراءة الأكواد وتعديلها: [تحميل](https://code.visualstudio.com/Download)
+- برنامج GitHub Desktop لتحديث المشروع ورفع التعديلات بالأزرار: [تحميل](https://desktop.github.com/download/)
+- برنامج Git للتعامل مع المشروع بالأوامر: [تحميل](https://git-scm.com/install/windows)
+- برنامج Node.js، يلزم فقط لتوليد ملف قاعدة البيانات بعد تعديل `assets/js/data.js`: [تحميل](https://nodejs.org/en/download)
+
+خطوات التنزيل والتركيب بالصور: [جلب الأكواد وتشغيلها](docs/06-جلب-الأكواد-وتشغيلها.md).
+
 ## التشغيل على XAMPP (النسخة الكاملة بقاعدة البيانات)
 
 1. شغّل **XAMPP Control Panel** واضغط **Start** بجانب **Apache** و**MySQL**.
