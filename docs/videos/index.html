@@ -19,16 +19,43 @@ h2.sec{margin:38px 0 14px;font-size:22px}.grid{display:grid;grid-template-column
 article.small{background:#fff;border:1px solid #d9e3dc;border-radius:14px;overflow:hidden}article.small video{width:100%;display:block;background:#000;aspect-ratio:16/9}
 .meta{padding:10px 14px 12px}.meta h3{margin:0 0 4px;font-size:17px}.meta p{margin:0 0 6px;color:#4f6357;font-size:14px}
 .tags{display:flex;gap:6px}.tags span{background:#eaf1ec;color:#1f673c;border-radius:99px;padding:0 10px;font-size:13px}
+.jump{display:inline-block;margin-top:14px;background:#7fd69a;color:#0e281b;font-weight:700;border-radius:10px;padding:8px 20px;text-decoration:none}.jump:hover{background:#9be3b1}
+.jump:focus-visible,.dl a:focus-visible{outline:3px solid #e0b02c;outline-offset:2px}
+.dl{scroll-margin-top:12px}.dl .lead{margin:-8px 0 14px;color:#4f6357}.dl h3.grp{font-size:17px;margin:22px 0 10px}
+.cards{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}.cards.three{grid-template-columns:repeat(3,1fr)}
+.card{background:#fff;border:1px solid #d9e3dc;border-radius:14px;padding:16px 18px;display:flex;flex-direction:column}
+.card h4{margin:0;font-size:18px}.card p{margin:4px 0 10px;color:#4f6357;font-size:15px}
+.card ol{margin:0 0 14px;padding-right:22px;font-size:15px}.card li{margin-bottom:4px}.card code{background:#eaf1ec;border-radius:5px;padding:0 6px;direction:ltr;unicode-bidi:isolate;font-size:.93em}
+.card .btn{margin-top:auto;display:block;text-align:center;background:#287a49;color:#fff;font-weight:700;border-radius:10px;padding:10px 14px;text-decoration:none}.card .btn:hover{background:#1f673c}
+.card .btn.alt{background:#fff;color:#1f673c;border:1px solid #287a49}.card .btn.alt:hover{background:#eaf1ec}
+.card .url{margin:8px 0 0;text-align:center;font-size:13px;direction:ltr;overflow-wrap:anywhere}
+@media (max-width:900px){.cards,.cards.three{grid-template-columns:1fr}}
 footer{text-align:center;color:#4f6357;padding:0 0 30px;font-size:14px}footer a{color:#287a49}
 @media (max-width:900px){.full{grid-template-columns:1fr}}
 </style></head><body>
 <header><h1>الدليل المرئي الشامل لمنصة مُعين</h1>
-<p>مقطع واحد يشرح كل شيء بلا صوت: من جلب الأكواد وتشغيلها، إلى كل صفحة في المنصة، إلى الأكواد من الداخل. <b>الإطار الأصفر</b> يبيّن المكان، والبطاقة بجانبه تشرحه. اختر فصلًا من القائمة للانتقال إليه.</p></header>
+<p>مقطع واحد يشرح كل شيء بلا صوت: من جلب الأكواد وتشغيلها، إلى كل صفحة في المنصة، إلى الأكواد من الداخل. <b>الإطار الأصفر</b> يبيّن المكان، والبطاقة بجانبه تشرحه. اختر فصلًا من القائمة للانتقال إليه.</p>
+<a class="jump" href="#downloads">روابط تحميل البرامج</a></header>
 <main>
 <section class="full" id="guide">
   <div><div class="player"><video id="v" controls preload="metadata" poster="posters/moeen-full-guide.jpg" src="moeen-full-guide.mp4"></video></div>
   <p class="about">المدة 29:27 • 89 MB • MP4 بدقة 1080p • <a href="moeen-full-guide.mp4" download>تنزيل المقطع</a> • الشرح المكتوب: <a href="https://github.com/toj1san/moeen-platform/blob/main/docs/06-%D8%AC%D9%84%D8%A8-%D8%A7%D9%84%D8%A3%D9%83%D9%88%D8%A7%D8%AF-%D9%88%D8%AA%D8%B4%D8%BA%D9%8A%D9%84%D9%87%D8%A7.md">جلب الأكواد وتشغيلها</a></p></div>
   <nav class="side" aria-label="فصول المقطع"><h2>الفصول</h2><ol><li><button data-t='10.9'><b>1</b><span>جلب الأكواد من GitHub</span><time>0:11</time></button></li><li><button data-t='333.6'><b>2</b><span>تشغيل المشروع على جهازك</span><time>5:34</time></button></li><li><button data-t='537.8'><b>3</b><span>الزائر والصفحة الرئيسية</span><time>8:58</time></button></li><li><button data-t='640.0'><b>4</b><span>الطالب</span><time>10:40</time></button></li><li><button data-t='885.7'><b>5</b><span>ولي الأمر</span><time>14:46</time></button></li><li><button data-t='1018.7'><b>6</b><span>المدرس الخصوصي</span><time>16:59</time></button></li><li><button data-t='1168.9'><b>7</b><span>الدعم الفني</span><time>19:29</time></button></li><li><button data-t='1277.8'><b>8</b><span>المدير</span><time>21:18</time></button></li><li><button data-t='1461.7'><b>9</b><span>كيف تعمل الأكواد من الداخل</span><time>24:22</time></button></li></ol></nav>
+</section>
+<section class="dl" id="downloads">
+<h2 class="sec">روابط تحميل البرامج</h2>
+<p class="lead">كل البرامج مجانية، والروابط من المواقع الرسمية. لتشغيل المنصة على جهازك يكفيك الاثنان الأولان.</p>
+<h3 class="grp">المطلوب</h3>
+<div class="cards">
+<div class="card"><h4>1. برنامج XAMPP</h4><p>يشغّل المنصة وقاعدة البيانات على جهازك.</p><ol><li>افتح الصفحة، وفي قسم <b>XAMPP for Windows</b> اضغط <b>Download (64 bit)</b> بجانب أول نسخة في القائمة.</li><li>افتح الملف بعد تنزيله، واضغط <b>Next</b> حتى النهاية دون تغيير الإعدادات.</li><li>تأكد من وجود المجلد <code>C:\xampp</code>.</li></ol><a class="btn" href="https://www.apachefriends.org/download.html" target="_blank" rel="noopener">تحميل XAMPP</a><p class="url">apachefriends.org</p></div>
+<div class="card"><h4>2. ملفات منصة مُعين</h4><p>المشروع كاملًا في ملف ZIP واحد (نحو 112 ميجابايت).</p><ol><li>اضغط الزر ليبدأ التنزيل مباشرة.</li><li>اضغط على الملف بالزر الأيمن ثم <b>Extract All</b> لفك الضغط.</li><li>انسخ المجلد الداخلي إلى <code>C:\xampp\htdocs</code> وسمّه <code>moeen</code>.</li></ol><a class="btn" href="https://github.com/toj1san/moeen-platform/archive/refs/heads/main.zip">تحميل ملفات المنصة</a><p class="url">moeen-platform-main.zip</p></div>
+</div>
+<h3 class="grp">اختياري</h3>
+<div class="cards three">
+<div class="card"><h4>VS Code</h4><p>لقراءة الأكواد وتعديلها. اختر <b>Windows</b> من الصفحة.</p><a class="btn alt" href="https://code.visualstudio.com/Download" target="_blank" rel="noopener">تحميل VS Code</a><p class="url">code.visualstudio.com</p></div>
+<div class="card"><h4>GitHub Desktop</h4><p>لتحديث المشروع ورفع تعديلاتك بالأزرار، بلا أوامر.</p><a class="btn alt" href="https://desktop.github.com/download/" target="_blank" rel="noopener">تحميل GitHub Desktop</a><p class="url">desktop.github.com</p></div>
+<div class="card"><h4>Git</h4><p>للتعامل مع المشروع بالأوامر مثل <code>git clone</code>. اضغط <b>Click here to download</b>.</p><a class="btn alt" href="https://git-scm.com/install/windows" target="_blank" rel="noopener">تحميل Git</a><p class="url">git-scm.com</p></div>
+</div>
 </section>
 <h2 class="sec">مقاطع قصيرة</h2>
 <div class="grid">
